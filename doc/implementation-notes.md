@@ -49,9 +49,10 @@ scenery.
   live in `RampPhysicsEngine` as pure functions on `RampPhysicsState`. `RampModel` mirrors state into
   Properties and wires user inputs; `stepPhysics(current, previousEnd, dt)` needs the unaltered
   previous end state for the ramp-lift work term.
-- **Two propagation paths, one physics.** `scripts/physics-check.ts` runs 21 scenarios against the
-  engine directly (static hold, break-away at 459/460 N, frictionless slide, collisions, surface
-  handoff, clearHeat, snapshot determinism). Keep engine and model in sync.
+- **Two propagation paths, one physics.** `scripts/physics-check.ts` runs 10 scenarios (26 checks)
+  against the engine directly (static hold, break-away at 459/460 N, frictionless slide, invariant
+  soak, collisions, surface handoff, clearHeat, large-dt frictionless wall collision, snapshot
+  determinism). Keep engine and model in sync.
 - **Force-only updates at rest.** Changing angle, applied force, mass, friction, or zero-point
   calls `setupForcesOnly()` without advancing time — matches Java static recomputation.
 - **Options-driven views.** `RampScreenViewFeatures` selects Intro vs More Features panels (plots,
@@ -66,26 +67,55 @@ scenery.
 - `globalPositionProperty` maps the 1D slider to `{ surface, positionInSurface }` via
   `withGlobalPosition` / `getGlobalPosition`.
 - `RampScreenView.reset()` restores accordion expansion, tape/zero-point visibility, and measuring-tape
-  positions in addition to `model.reset()`.
-- Colors: all `ProfileColorProperty` instances in `TheRampColors.ts` (`the-ramp` namespace).
+  positions in addition to `model.reset()`. Measuring-tape units are a `DerivedProperty` over
+  `StringManager.getInstance().getUnitStrings().metersStringProperty` so dynamic locale switches
+  update the label without manual `link`/`set` wiring.
+- Colors: all `ProfileColorProperty` instances in `src/TheRampColors.ts` (`the-ramp` namespace).
+- Accessibility: `RampScreenView` registers `RampScreenSummaryContent` (live `currentDetailsContent`)
+  and sets an explicit `pdomOrder` via a wrapper `Node` (including the free-body diagram and
+  zero-PE line on More Features). In `FreeBodyDiagramNode`, the background owning the
+  `RichDragListener` is focusable, named, and interactive-highlighted so keyboard pushes are
+  reachable. Controls and graphics carry localized accessible names (`RampControlPanel`,
+  `TheRampPreferencesNode`, `TimePlotNode` time cursor), and `RampKeyboardHelpContent` documents
+  every single-axis keyboard drag (`leftRight` / `upDown`) plus `TimeControlNode`'s Alt+K.
 
 ## Disposal conventions
 
-Most nodes live for the screen lifetime and are never disposed. Dynamic teardown is not required
-today because the graph is static after construction. If record/playback or overlay nodes gain
-runtime add/remove, register listener cleanup on `disposeEmitter` following the fleet pattern
-(see OpticsLab / QubitSketch `GatePalettePanel`).
+Most screen nodes live for the screen lifetime and are never disposed, while transient dialogs and
+frequently updated charts follow strict leak-free patterns:
+
+- `ConfirmDialog` (`showConfirmDialog`) disposes `dialog`, `content.disposeSubtree()`, and `title`
+  in `hideCallback`, because `Dialog.dispose()` detaches content/title without disposing their
+  string-Property-linked `Text` and button nodes.
+- `BarChartAccordionBox` reuses its `dialogContent` and `legendTitle` across open/close cycles and
+  disposes `legendDialog` in `hideCallback`.
+- `BarChartNode` pools one `Rectangle` per bar entry and updates `setRect` / `visible` in place
+  rather than calling `removeAllChildren()` and recreating nodes on every sample.
 
 ## Testing
 
-`npm test` (vitest, Node ≥ 22 — see `.nvmrc`):
+`npm test` (vitest, requires Node ≥ 26 — see `.nvmrc`; TypeScript scripts run natively with `node`):
 
 - `tests/common/model/RampPhysicsEngine.test.ts` — engine invariants and edge cases
-- `tests/memory-leak.test.ts` — WeakRef/GC regression on plain `RampPhysicsState` objects
-- `scripts/physics-check.ts` — 21-scenario gate via `npm run physics-check` (part of `npm run verify`)
+- `tests/common/model/TimeSeriesModel.test.ts` — record/playback buffer behavior
+- `tests/common/view/TimePlotNode.test.ts` — plot cursor and view behavior
+- `tests/memory-leak.test.ts` — WeakRef/GC and listener-stability regression covering `IntroModel`,
+  `MoreFeaturesModel`, `rampAngleProperty` disposal, shared `TheRampPreferencesModel`, and Reset All
+- `scripts/physics-check.ts` — 10-scenario verification gate via `npm run physics-check` (part of `npm run verify`)
+
+Additional verification harnesses:
+
+- Architecture & dead-code checks: `npm run check:architecture` (dependency-cruiser),
+  `npm run test:architecture` (`tests/architecture.node-test.ts`, `tests/biome-plugins.node-test.ts`),
+  `npm run check:unused` (knip).
+- Leak soaks (run by hand, not in CI): `npm run test:soak` runs `npm run test:soak:headless`
+  (`tests/soak/headless.soak.ts` + `tests/helpers/headlessSoak.ts`) and `npm run test:soak:browser`
+  (`tests/soak/browser.spec.ts`).
+- Playwright fuzzing: `npm run test:fuzz` (`test:fuzz:quick`, `test:fuzz:long` via `tests/fuzz/fuzz.spec.ts`).
 
 ## Multi-screen simulations
 
 Two screens share `RampModel` and `RampScreenView` with thin screen wrappers. Screen-specific
-behavior is limited to feature flags and screen icons; see `doc/multi-screen.md` in the fleet template
+behavior is limited to feature flags and screen icons; see
+[SceneryStackTemplate `doc/multi-screen.md`](https://github.com/OpenLyceum/SceneryStackTemplate/blob/main/doc/multi-screen.md)
 if adding a third screen.
