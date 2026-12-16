@@ -23,6 +23,7 @@ import type { TReadOnlyProperty } from "scenerystack/axon";
 import { HotkeyData, type OneKeyStroke } from "scenerystack/scenery";
 import {
   BasicActionsKeyboardHelpSection,
+  ComboBoxKeyboardHelpSection,
   KeyboardHelpSection,
   KeyboardHelpSectionRow,
   SliderControlsKeyboardHelpSection,
@@ -60,6 +61,8 @@ export type RampKeyboardHelpContentOptions = {
   hasFreeBodyDiagram?: boolean;
   /** The screen shows the draggable zero potential-energy line. */
   hasZeroPointControl?: boolean;
+  /** The screen shows the object ComboBox chooser. */
+  hasObjectComboBox?: boolean;
 };
 
 export class RampKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
@@ -108,7 +111,13 @@ export class RampKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
         ]),
       );
     }
-    rightSections.push(new TimeControlsKeyboardHelpSection(), new BasicActionsKeyboardHelpSection());
+    if (options?.hasObjectComboBox) {
+      rightSections.push(new ComboBoxKeyboardHelpSection());
+    }
+    rightSections.push(
+      new TimeControlsKeyboardHelpSection(),
+      new BasicActionsKeyboardHelpSection({ withCheckboxContent: true }),
+    );
 
     super(leftSections, rightSections);
   }

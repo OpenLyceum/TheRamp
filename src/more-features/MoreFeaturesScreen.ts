@@ -33,7 +33,11 @@ export class MoreFeaturesScreen extends Screen<MoreFeaturesModel, MoreFeaturesSc
         {
           backgroundColorProperty: TheRampColors.backgroundColorProperty,
           createKeyboardHelpNode: () =>
-            new RampKeyboardHelpContent({ hasFreeBodyDiagram: true, hasZeroPointControl: true }),
+            new RampKeyboardHelpContent({
+              hasFreeBodyDiagram: true,
+              hasZeroPointControl: true,
+              hasObjectComboBox: true,
+            }),
           homeScreenIcon: createMoreFeaturesIcon(),
         },
         options,

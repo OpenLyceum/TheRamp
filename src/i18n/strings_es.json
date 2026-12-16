@@ -56,7 +56,6 @@
     "chooseObject": "Elegir un objeto",
     "frictionless": "Sin fricción",
     "sound": "Sonido",
-    "reset": "Reiniciar",
     "coolRamp": "Enfriar la rampa",
     "measuringTape": "Cinta métrica",
     "showZeroPointPe": "Mostrar el cero de energía potencial",
@@ -72,9 +71,7 @@
     "mass": "Masa",
     "position": "Posición del objeto",
     "rampAngle": "Ángulo de la rampa",
-    "appliedForce": "Fuerza aplicada",
-    "graphs": "Gráficas",
-    "forces": "Fuerzas"
+    "appliedForce": "Fuerza aplicada"
   },
   "timeControls": {
     "clear": "Borrar",
@@ -83,26 +80,15 @@
     "rewind": "Rebobinar"
   },
   "units": {
-    "newtons": "N",
-    "joules": "J",
-    "meters": "m",
-    "kilograms": "kg",
-    "degrees": "grados",
-    "metersPerSecond": "m/s",
-    "seconds": "s"
+    "meters": "m"
   },
   "readouts": {
     "anglePattern": "Ángulo = {{value}}°",
     "heightPattern": "h = {{value}} m",
-    "speedPattern": "{{value}} m/s",
-    "timePattern": "{{value}} s",
     "massPattern": "{{name}} ({{mass}} kg)",
-    "valueUnitsPattern": "{{value}} {{units}}",
     "zeroPointPe": "EP = 0"
   },
   "messages": {
-    "confirmReset": "¿Seguro que quieres reiniciar todo?",
-    "confirmResetTitle": "Confirmar reinicio",
     "confirmClearGraphs": "¿Seguro que quieres borrar las gráficas?",
     "confirmClearTitle": "Confirmar borrado",
     "overheated": "¡Sobrecalentado!"

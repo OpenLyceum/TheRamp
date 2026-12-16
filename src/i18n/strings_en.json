@@ -56,7 +56,6 @@
     "chooseObject": "Choose an Object",
     "frictionless": "Frictionless",
     "sound": "Sound",
-    "reset": "Reset",
     "coolRamp": "Cool Ramp",
     "measuringTape": "Measuring Tape",
     "showZeroPointPe": "Show zero-point PE",
@@ -72,9 +71,7 @@
     "mass": "Mass",
     "position": "Object Position",
     "rampAngle": "Ramp Angle",
-    "appliedForce": "Applied Force",
-    "graphs": "Graphs",
-    "forces": "Forces"
+    "appliedForce": "Applied Force"
   },
   "timeControls": {
     "clear": "Clear",
@@ -83,26 +80,15 @@
     "rewind": "Rewind"
   },
   "units": {
-    "newtons": "N",
-    "joules": "J",
-    "meters": "m",
-    "kilograms": "kg",
-    "degrees": "degrees",
-    "metersPerSecond": "m/s",
-    "seconds": "s"
+    "meters": "m"
   },
   "readouts": {
     "anglePattern": "Angle = {{value}}°",
     "heightPattern": "h = {{value}} m",
-    "speedPattern": "{{value}} m/s",
-    "timePattern": "{{value}} s",
     "massPattern": "{{name}} ({{mass}} kg)",
-    "valueUnitsPattern": "{{value}} {{units}}",
     "zeroPointPe": "PE = 0"
   },
   "messages": {
-    "confirmReset": "Are you sure you'd like to reset everything?",
-    "confirmResetTitle": "Confirm Reset",
     "confirmClearGraphs": "Are you sure you'd like to clear the graphs?",
     "confirmClearTitle": "Confirm Clear",
     "overheated": "Overheated."
