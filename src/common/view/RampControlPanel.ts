@@ -282,6 +282,7 @@ export class RampControlPanel extends Panel {
     zeroPointVisibleProperty: BooleanProperty,
   ) {
     const controls = StringManager.getInstance().getControlStrings();
+    const a11y = StringManager.getInstance().getA11yStrings();
 
     const children: Node[] = [];
 
@@ -318,6 +319,8 @@ export class RampControlPanel extends Panel {
         {
           checkboxColor: TheRampColors.textColorProperty,
           checkboxColorBackground: TheRampColors.panelBackgroundColorProperty,
+          accessibleContextResponseChecked: a11y.responses.frictionlessOnStringProperty,
+          accessibleContextResponseUnchecked: a11y.responses.frictionlessOffStringProperty,
         },
       ),
       createAngleControl(model),
@@ -337,6 +340,16 @@ export class RampControlPanel extends Panel {
       children.push(createMassControl(model));
     }
 
+    const coolRampButton = new CoolRampButton({
+      radius: 18,
+      accessibleName: controls.coolRampStringProperty,
+      listener: () => {
+        model.clearHeat();
+        playCoolSound();
+        coolRampButton.addAccessibleContextResponse(a11y.responses.rampCooledStringProperty);
+      },
+    });
+
     children.push(
       new Checkbox(
         model.soundEnabledProperty,
@@ -350,14 +363,7 @@ export class RampControlPanel extends Panel {
           checkboxColorBackground: TheRampColors.panelBackgroundColorProperty,
         },
       ),
-      new CoolRampButton({
-        radius: 18,
-        accessibleName: controls.coolRampStringProperty,
-        listener: () => {
-          model.clearHeat();
-          playCoolSound();
-        },
-      }),
+      coolRampButton,
     );
 
     if (features.hasForceVisibilityControls) {

@@ -112,6 +112,13 @@
       "rampSurface": "Surface de la rampe — faites glisser pour changer l'angle",
       "freeBodyDiagram": "Diagramme de corps libre — faites glisser à gauche ou à droite pour pousser l'objet",
       "timeCursor": "Curseur de temps"
+    },
+    "responses": {
+      "objectSelectedPattern": "Objet choisi : {{object}}, masse {{mass}} kilogrammes.",
+      "frictionlessOn": "Rampe sans frottement : frottement désactivé.",
+      "frictionlessOff": "Frottement activé sur la rampe.",
+      "rampCooled": "Rampe refroidie ; énergie thermique effacée.",
+      "wallCollision": "L'objet a heurté le mur."
     }
   },
   "keyboardHelp": {

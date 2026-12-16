@@ -112,6 +112,13 @@
       "rampSurface": "Superficie de la rampa — arrastra para cambiar el ángulo",
       "freeBodyDiagram": "Diagrama de cuerpo libre — arrastra a la izquierda o la derecha para empujar el objeto",
       "timeCursor": "Cursor de tiempo"
+    },
+    "responses": {
+      "objectSelectedPattern": "Objeto seleccionado: {{object}}, masa {{mass}} kilogramos.",
+      "frictionlessOn": "Rampa sin fricción: fricción desactivada.",
+      "frictionlessOff": "Fricción activada en la rampa.",
+      "rampCooled": "Rampa enfriada; energía térmica borrada.",
+      "wallCollision": "El objeto chocó contra la pared."
     }
   },
   "keyboardHelp": {

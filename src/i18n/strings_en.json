@@ -112,6 +112,13 @@
       "rampSurface": "Ramp surface — drag to change the ramp angle",
       "freeBodyDiagram": "Free-body diagram — drag left or right to push the object",
       "timeCursor": "Time cursor"
+    },
+    "responses": {
+      "objectSelectedPattern": "Selected {{object}}, mass {{mass}} kilograms.",
+      "frictionlessOn": "Frictionless ramp: friction turned off.",
+      "frictionlessOff": "Friction enabled on the ramp.",
+      "rampCooled": "Ramp cooled; thermal energy cleared.",
+      "wallCollision": "Object hit the wall."
     }
   },
   "keyboardHelp": {

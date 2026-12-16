@@ -8,11 +8,13 @@ export type { RampScreenViewFeatures } from "./RampScreenViewFeatures.js";
  * Base ScreenView for both Ramp screens: world scene, collision audio, controls, Reset All.
  */
 import { BooleanProperty, DerivedProperty, Property } from "scenerystack/axon";
-import { Vector2 } from "scenerystack/dot";
+import { roundSymmetric, Vector2 } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
+import { StringUtils } from "scenerystack/phetcommon";
 import { Node } from "scenerystack/scenery";
 import { MeasuringTapeNode, type MeasuringTapeUnits, ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
+import { Utterance } from "scenerystack/utterance-queue";
 import { StringManager } from "../../i18n/StringManager.js";
 import TheRampColors from "../../TheRampColors.js";
 import { MODEL_VIEW_SCALE, SCREEN_VIEW_MARGIN } from "../../TheRampConstants.js";
@@ -210,6 +212,37 @@ export class RampScreenView extends ScreenView {
         ].filter((node) => node !== null),
       }),
     );
+
+    const a11y = StringManager.getInstance().getA11yStrings();
+    const objectStrings = StringManager.getInstance().getObjectStrings();
+    const objectNameProperties = {
+      fileCabinet: objectStrings.fileCabinetStringProperty,
+      refrigerator: objectStrings.refrigeratorStringProperty,
+      piano: objectStrings.pianoStringProperty,
+      crate: objectStrings.crateStringProperty,
+      sleepyDog: objectStrings.sleepyDogStringProperty,
+    };
+
+    const objectUtterance = new Utterance();
+    const announceObject = (selectedObject: typeof model.selectedObjectProperty.value): void => {
+      objectUtterance.alert = StringUtils.fillIn(a11y.responses.objectSelectedPatternStringProperty.value, {
+        object: objectNameProperties[selectedObject.nameKey].value,
+        mass: String(roundSymmetric(selectedObject.mass)),
+      });
+      this.addAccessibleContextResponse(objectUtterance);
+    };
+    model.selectedObjectProperty.lazyLink(announceObject);
+
+    const collisionUtterance = new Utterance({ alert: a11y.responses.wallCollisionStringProperty });
+    const announceCollision = (): void => {
+      this.addAccessibleContextResponse(collisionUtterance);
+    };
+    model.collisionEmitter.addListener(announceCollision);
+
+    this.disposeEmitter.addListener(() => {
+      model.selectedObjectProperty.unlink(announceObject);
+      model.collisionEmitter.removeListener(announceCollision);
+    });
   }
 
   /**
