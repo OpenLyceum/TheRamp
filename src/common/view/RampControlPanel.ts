@@ -72,6 +72,7 @@ function createNumberControl(
   sliderOptions?: { startDrag?: () => void },
 ): NumberControl {
   const options: {
+    accessibleName: ReadOnlyProperty<string>;
     titleNodeOptions: typeof numberControlTitleOptions;
     numberDisplayOptions: {
       decimalPlaces: number;
@@ -79,6 +80,7 @@ function createNumberControl(
     };
     sliderOptions?: { startDrag?: () => void };
   } = {
+    accessibleName: titleProperty,
     titleNodeOptions: numberControlTitleOptions,
     numberDisplayOptions: {
       decimalPlaces,

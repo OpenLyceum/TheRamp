@@ -51,6 +51,7 @@ export class TheRampPreferencesNode extends VBox {
       preferencesModel.initialRampAngleProperty,
       INITIAL_RAMP_ANGLE_RANGE_DEG,
       {
+        accessibleName: prefStrings.initialRampAngleStringProperty,
         delta: 1,
         numberDisplayOptions: {
           decimalPlaces: 0,
