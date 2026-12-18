@@ -3,8 +3,10 @@
  *
  * Draggable dashed horizontal line marking the PE = 0 height (More Features).
  */
+
 import type { BooleanProperty } from "scenerystack/axon";
 import { clamp } from "scenerystack/dot";
+import { Shape } from "scenerystack/kite";
 import type { ModelViewTransform2 } from "scenerystack/phetcommon";
 import { Line, Node, RichDragListener, Text } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
@@ -32,6 +34,7 @@ export class ZeroPointPeLineNode extends Node {
       focusable: true,
       accessibleName: StringManager.getInstance().getReadoutStrings().zeroPointPeStringProperty,
     });
+    line.focusHighlight = Shape.bounds(line.localBounds.dilated(5));
 
     const label = new Text(StringManager.getInstance().getReadoutStrings().zeroPointPeStringProperty, {
       font: new PhetFont(14),
@@ -41,8 +44,7 @@ export class ZeroPointPeLineNode extends Node {
 
     const updatePositions = (zeroPointY: number): void => {
       const viewY = modelViewTransform.modelToViewY(zeroPointY);
-      line.y1 = viewY;
-      line.y2 = viewY;
+      line.y = viewY;
       label.right = LINE_X_MAX;
       label.centerY = viewY;
     };

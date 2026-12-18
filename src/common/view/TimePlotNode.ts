@@ -3,10 +3,12 @@
  *
  * One collapsible time-series plot with live readouts, bamboo chart, and scrub cursor.
  */
+
 import type { BooleanProperty, ReadOnlyProperty } from "scenerystack/axon";
 import { DerivedProperty } from "scenerystack/axon";
 import { ChartRectangle, ChartTransform, GridLineSet, LinePlot, TickLabelSet, TickMarkSet } from "scenerystack/bamboo";
 import { clamp, Range, toFixed, Vector2 } from "scenerystack/dot";
+import { Shape } from "scenerystack/kite";
 import { Orientation } from "scenerystack/phet-core";
 import { HBox, Line, Node, RichDragListener, Text, VBox } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
@@ -152,11 +154,11 @@ export class TimePlotNode extends AccordionBox {
       focusable: true,
       accessibleName: StringManager.getInstance().getA11yStrings().controls.timeCursorStringProperty,
     });
+    cursorLine.focusHighlight = Shape.bounds(cursorLine.localBounds.dilated(5));
 
     const updateCursorPosition = (time: number): void => {
       const x = chartTransform.modelToViewX(time);
-      cursorLine.setX1(x);
-      cursorLine.setX2(x);
+      cursorLine.x = x;
     };
     cursorTimeProperty.link(updateCursorPosition);
 
@@ -175,7 +177,7 @@ export class TimePlotNode extends AccordionBox {
           dragDelta: 8,
           shiftDragDelta: 2,
           drag: (_event, listener) => {
-            scrubToViewX(cursorLine.x1 + listener.modelDelta.x);
+            scrubToViewX(cursorLine.x + listener.modelDelta.x);
           },
         },
       }),
