@@ -62,7 +62,7 @@ export class RampSurfaceNode extends Node {
       stroke: TheRampColors.panelBorderColorProperty,
       tagName: "div",
       focusable: true,
-      accessibleName: StringManager.getInstance().getA11yStrings().controls.rampSurfaceStringProperty,
+      accessibleName: StringManager.getInstance().getCommonA11yStrings().controls.rampSurfaceStringProperty,
     });
 
     const topBarrier = new BarrierNode();

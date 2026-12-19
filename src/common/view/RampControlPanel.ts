@@ -282,7 +282,7 @@ export class RampControlPanel extends Panel {
     zeroPointVisibleProperty: BooleanProperty,
   ) {
     const controls = StringManager.getInstance().getControlStrings();
-    const a11y = StringManager.getInstance().getA11yStrings();
+    const a11y = StringManager.getInstance().getCommonA11yStrings();
 
     const children: Node[] = [];
 

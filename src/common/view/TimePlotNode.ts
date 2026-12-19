@@ -152,7 +152,7 @@ export class TimePlotNode extends AccordionBox {
       cursor: "ew-resize",
       tagName: "div",
       focusable: true,
-      accessibleName: StringManager.getInstance().getA11yStrings().controls.timeCursorStringProperty,
+      accessibleName: StringManager.getInstance().getCommonA11yStrings().controls.timeCursorStringProperty,
     });
     cursorLine.focusHighlight = Shape.bounds(cursorLine.localBounds.dilated(5));
 
