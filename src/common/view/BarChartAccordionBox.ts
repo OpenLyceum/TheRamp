@@ -84,7 +84,7 @@ export class BarChartAccordionBox extends AccordionBox {
       children: [background, barChartNode],
     });
 
-    const a11yControls = StringManager.getInstance().getA11yStrings().controls;
+    const a11yControls = StringManager.getInstance().getCommonA11yStrings().controls;
     const zoomInButton = new ZoomButton({
       in: true,
       accessibleName: a11yControls.zoomInStringProperty,

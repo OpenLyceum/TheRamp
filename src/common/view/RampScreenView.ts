@@ -30,7 +30,7 @@ import { OverheatNode } from "./OverheatNode.js";
 import { RampControlPanel } from "./RampControlPanel.js";
 import { RampPlotsNode } from "./RampPlotsNode.js";
 import { RampSceneNode } from "./RampSceneNode.js";
-import { RampScreenSummaryContent } from "./RampScreenSummaryContent.js";
+import { RampScreenSummaryContent, type RampScreenSummaryStrings } from "./RampScreenSummaryContent.js";
 import { RecordPlaybackControlBar } from "./RecordPlaybackControlBar.js";
 import { ZeroPointPeLineNode } from "./ZeroPointPeLineNode.js";
 
@@ -51,12 +51,18 @@ export class RampScreenView extends ScreenView {
   protected readonly zeroPointVisibleProperty: BooleanProperty;
   private readonly measuringTape: MeasuringTapeNode | null = null;
 
-  public constructor(model: RampModel, features: RampScreenViewFeatures = {}, providedOptions?: RampScreenViewOptions) {
-    // Register the accessible screen summary (Interactive Description). Shared by
-    // both Ramp screens; current details are derived live from the model.
+  public constructor(
+    model: RampModel,
+    screenSummary: RampScreenSummaryStrings,
+    features: RampScreenViewFeatures = {},
+    providedOptions?: RampScreenViewOptions,
+  ) {
+    // Register the accessible screen summary (Interactive Description). The summary text
+    // comes from the screen's own `a11y.<screenKey>` group; current details are derived
+    // live from the model.
     const options = optionize<RampScreenViewOptions, EmptySelfOptions, ScreenViewOptions>()(
       {
-        screenSummaryContent: new RampScreenSummaryContent(model),
+        screenSummaryContent: new RampScreenSummaryContent(model, screenSummary),
       },
       providedOptions,
     );
@@ -213,7 +219,7 @@ export class RampScreenView extends ScreenView {
       }),
     );
 
-    const a11y = StringManager.getInstance().getA11yStrings();
+    const a11y = StringManager.getInstance().getCommonA11yStrings();
     const objectStrings = StringManager.getInstance().getObjectStrings();
     const objectNameProperties = {
       fileCabinet: objectStrings.fileCabinetStringProperty,

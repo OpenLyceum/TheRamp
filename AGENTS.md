@@ -53,7 +53,7 @@ model) and sets an explicit `pdomOrder` via a wrapper `Node`. Keyboard drags are
 diagram background (left/right push, More Features), the zero-PE line (up/down, More Features) and
 the graph time cursor (left/right). `RampKeyboardHelpContent` documents each with the matching
 `leftRight`/`upDown` key strings, plus the TimeControlNode's Alt+K. A11y strings live under the `a11y` key in
-each locale JSON, via `StringManager.getA11yStrings()`.
+each locale JSON, nested per screen (`a11y.intro`, `a11y.moreFeatures`, shared `a11y.common`) via `StringManager.getA11yStrings()` (whole tree), `getIntroA11yStrings()`, `getMoreFeaturesA11yStrings()` and `getCommonA11yStrings()`.
 
 ## Compliance carve-outs
 

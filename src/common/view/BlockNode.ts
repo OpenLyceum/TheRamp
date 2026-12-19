@@ -20,7 +20,7 @@ import type { RampObjectDescription } from "../model/RampObjectDescription.js";
 
 export class BlockNode extends Node {
   public constructor(model: RampModel, modelViewTransform: ModelViewTransform2) {
-    const a11y = StringManager.getInstance().getA11yStrings();
+    const a11y = StringManager.getInstance().getCommonA11yStrings();
     super({
       cursor: "ew-resize",
       // Accessibility: make the draggable object focusable and labeled so it is
