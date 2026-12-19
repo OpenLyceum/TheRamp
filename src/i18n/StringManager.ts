@@ -17,6 +17,15 @@
  * 2. Add the same key + translated value to ALL other locale files
  *    (TypeScript will show an error here if any locale is missing a key)
  * 3. Expose the new StringProperty via a new getter method below
+ *
+ * ── JSON and getter layout (fleet standard, see Baton CONVENTIONS.md §4) ──────
+ * Top-level keys, in order: "title", "screens", domain groups, "a11y", "preferences".
+ * Accessibility text is nested per screen: "a11y.<screenKey>" matches "screens.<screenKey>";
+ * text shared by several screens goes in "a11y.common".
+ * Getters: getTitleStringProperty, getScreenNames, getA11yStrings (whole a11y tree),
+ * get<Screen>A11yStrings (one screen), getPreferences, and get<Group>Strings for every
+ * other top-level group. Fill {{placeholders}} with PatternStringProperty or
+ * StringUtils.fillIn, never String.replace.
  */
 
 import type { ReadOnlyProperty } from "scenerystack/axon";
@@ -125,12 +134,30 @@ export class StringManager {
   }
 
   /**
-   * Accessibility (Interactive Description) StringProperties: screen-summary
-   * regions, the live current-details template, and per-control names/help text.
+   * Accessibility (Interactive Description) StringProperties for every screen: the whole
+   * reactive `a11y` tree (`intro`, `moreFeatures`, and the shared `common` group).
    * See ../../../Baton/ACCESSIBILITY.md for the shared convention.
    */
   public getA11yStrings(): typeof stringProperties.a11y {
     return stringProperties.a11y;
+  }
+
+  /** The Introduction screen's `a11y.intro` group (screen summary). */
+  public getIntroA11yStrings(): typeof stringProperties.a11y.intro {
+    return stringProperties.a11y.intro;
+  }
+
+  /** The More Features screen's `a11y.moreFeatures` group (screen summary). */
+  public getMoreFeaturesA11yStrings(): typeof stringProperties.a11y.moreFeatures {
+    return stringProperties.a11y.moreFeatures;
+  }
+
+  /**
+   * Accessibility strings shared by both screens: the live current-details template and
+   * per-control names, help text and responses.
+   */
+  public getCommonA11yStrings(): typeof stringProperties.a11y.common {
+    return stringProperties.a11y.common;
   }
 
   public getKeyboardHelpStrings(): typeof stringProperties.keyboardHelp {

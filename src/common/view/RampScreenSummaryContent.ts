@@ -18,10 +18,13 @@ import { ScreenSummaryContent } from "scenerystack/sim";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { RampModel } from "../model/RampModel.js";
 
+/** The `screenSummary` strings of one screen's `a11y.<screenKey>` group. */
+export type RampScreenSummaryStrings = ReturnType<StringManager["getIntroA11yStrings"]>["screenSummary"];
+
 export class RampScreenSummaryContent extends ScreenSummaryContent {
-  public constructor(model: RampModel) {
+  public constructor(model: RampModel, screenSummary: RampScreenSummaryStrings) {
     const stringManager = StringManager.getInstance();
-    const a11y = stringManager.getA11yStrings();
+    const a11y = stringManager.getCommonA11yStrings();
     const objectStrings = stringManager.getObjectStrings();
 
     // Map each object's nameKey to its localized name StringProperty so the
@@ -59,10 +62,10 @@ export class RampScreenSummaryContent extends ScreenSummaryContent {
     );
 
     super({
-      playAreaContent: a11y.screenSummary.playAreaStringProperty,
-      controlAreaContent: a11y.screenSummary.controlAreaStringProperty,
+      playAreaContent: screenSummary.playAreaStringProperty,
+      controlAreaContent: screenSummary.controlAreaStringProperty,
       currentDetailsContent: currentDetailsProperty,
-      interactionHintContent: a11y.screenSummary.interactionHintStringProperty,
+      interactionHintContent: screenSummary.interactionHintStringProperty,
     });
   }
 }

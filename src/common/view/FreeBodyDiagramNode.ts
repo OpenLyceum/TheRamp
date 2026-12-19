@@ -37,7 +37,7 @@ export class FreeBodyDiagramNode extends AccordionBox {
   public constructor(model: RampModel) {
     const forceSymbols = StringManager.getInstance().getForceSymbolStrings();
     const controls = StringManager.getInstance().getControlStrings();
-    const a11yControls = StringManager.getInstance().getA11yStrings().controls;
+    const a11yControls = StringManager.getInstance().getCommonA11yStrings().controls;
     const visibility = model.vectorVisibility;
     const center = FBD_SIZE / 2;
     const tail = new Vector2(center, center);

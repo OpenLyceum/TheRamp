@@ -93,34 +93,6 @@
     "confirmClearTitle": "Confirmer l'effacement",
     "overheated": "Surchauffe !"
   },
-  "a11y": {
-    "screenSummary": {
-      "playArea": "La zone de jeu montre un objet posé sur une rampe inclinable, du plat au pentu. Des flèches de force, un diagramme de corps libre et des graphiques d'énergie et de travail visualisent la physique.",
-      "controlArea": "Les commandes choisissent l'objet et règlent l'angle de la rampe, la force appliquée, la masse et le frottement. Vous pouvez activer une rampe sans frottement et le son, lire, mettre en pause, ou enregistrer et rejouer le mouvement. Un bouton Tout réinitialiser ramène la simulation à son état initial.",
-      "interactionHint": "Choisissez un objet et ajustez l'angle de la rampe et la force appliquée, puis observez comment l'objet se déplace."
-    },
-    "currentDetails": "Le {{object}} est sur une rampe inclinée à {{angle}} degrés. La force appliquée est de {{force}} newtons et l'objet se déplace à {{speed}} mètres par seconde.",
-    "block": {
-      "accessibleName": "Objet sur la rampe",
-      "accessibleHelpText": "Utilisez les touches fléchées gauche et droite pour pousser l'objet le long de la rampe. Relâchez la touche pour arrêter de pousser."
-    },
-    "controls": {
-      "zoomIn": "Zoom avant",
-      "zoomOut": "Zoom arrière",
-      "energyGraphInfo": "Légende du graphique d'énergie",
-      "clearThermal": "Effacer l'énergie thermique",
-      "rampSurface": "Surface de la rampe — faites glisser pour changer l'angle",
-      "freeBodyDiagram": "Diagramme de corps libre — faites glisser à gauche ou à droite pour pousser l'objet",
-      "timeCursor": "Curseur de temps"
-    },
-    "responses": {
-      "objectSelectedPattern": "Objet choisi : {{object}}, masse {{mass}} kilogrammes.",
-      "frictionlessOn": "Rampe sans frottement : frottement désactivé.",
-      "frictionlessOff": "Frottement activé sur la rampe.",
-      "rampCooled": "Rampe refroidie ; énergie thermique effacée.",
-      "wallCollision": "L'objet a heurté le mur."
-    }
-  },
   "keyboardHelp": {
     "surfaceHeading": "Surface de la rampe",
     "changeAngle": "Changer l'angle de la rampe",
@@ -147,6 +119,45 @@
     "scrubTimeDescription": "Déplacez le curseur de temps du graphique plus tôt ou plus tard avec les flèches gauche ou droite, ou A ou D.",
     "scrubTimeSlower": "Déplacer par plus petits pas",
     "scrubTimeSlowerDescription": "Maintenez Maj pour déplacer le curseur de temps par plus petits pas."
+  },
+  "a11y": {
+    "intro": {
+      "screenSummary": {
+        "playArea": "La zone de jeu montre un objet posé sur une rampe inclinable, du plat au pentu. Des flèches de force, un diagramme de corps libre et des graphiques d'énergie et de travail visualisent la physique.",
+        "controlArea": "Les commandes choisissent l'objet et règlent l'angle de la rampe, la force appliquée, la masse et le frottement. Vous pouvez activer une rampe sans frottement et le son, lire, mettre en pause, ou enregistrer et rejouer le mouvement. Un bouton Tout réinitialiser ramène la simulation à son état initial.",
+        "interactionHint": "Choisissez un objet et ajustez l'angle de la rampe et la force appliquée, puis observez comment l'objet se déplace."
+      }
+    },
+    "moreFeatures": {
+      "screenSummary": {
+        "playArea": "La zone de jeu montre un objet posé sur une rampe inclinable, du plat au pentu. Des flèches de force, un diagramme de corps libre et des graphiques d'énergie et de travail visualisent la physique.",
+        "controlArea": "Les commandes choisissent l'objet et règlent l'angle de la rampe, la force appliquée, la masse et le frottement. Vous pouvez activer une rampe sans frottement et le son, lire, mettre en pause, ou enregistrer et rejouer le mouvement. Un bouton Tout réinitialiser ramène la simulation à son état initial.",
+        "interactionHint": "Choisissez un objet et ajustez l'angle de la rampe et la force appliquée, puis observez comment l'objet se déplace."
+      }
+    },
+    "common": {
+      "currentDetails": "Le {{object}} est sur une rampe inclinée à {{angle}} degrés. La force appliquée est de {{force}} newtons et l'objet se déplace à {{speed}} mètres par seconde.",
+      "block": {
+        "accessibleName": "Objet sur la rampe",
+        "accessibleHelpText": "Utilisez les touches fléchées gauche et droite pour pousser l'objet le long de la rampe. Relâchez la touche pour arrêter de pousser."
+      },
+      "controls": {
+        "zoomIn": "Zoom avant",
+        "zoomOut": "Zoom arrière",
+        "energyGraphInfo": "Légende du graphique d'énergie",
+        "clearThermal": "Effacer l'énergie thermique",
+        "rampSurface": "Surface de la rampe — faites glisser pour changer l'angle",
+        "freeBodyDiagram": "Diagramme de corps libre — faites glisser à gauche ou à droite pour pousser l'objet",
+        "timeCursor": "Curseur de temps"
+      },
+      "responses": {
+        "objectSelectedPattern": "Objet choisi : {{object}}, masse {{mass}} kilogrammes.",
+        "frictionlessOn": "Rampe sans frottement : frottement désactivé.",
+        "frictionlessOff": "Frottement activé sur la rampe.",
+        "rampCooled": "Rampe refroidie ; énergie thermique effacée.",
+        "wallCollision": "L'objet a heurté le mur."
+      }
+    }
   },
   "preferences": {
     "title": "Simulation",

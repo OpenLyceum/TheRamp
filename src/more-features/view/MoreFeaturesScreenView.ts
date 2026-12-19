@@ -9,6 +9,7 @@ import {
   type RampScreenViewFeatures,
   type RampScreenViewOptions,
 } from "../../common/view/RampScreenView.js";
+import { StringManager } from "../../i18n/StringManager.js";
 import type { MoreFeaturesModel } from "../model/MoreFeaturesModel.js";
 
 const MORE_FEATURES_SCREEN_FEATURES = combineOptions<RampScreenViewFeatures>({
@@ -37,6 +38,11 @@ export class MoreFeaturesScreenView extends RampScreenView {
       {},
       providedOptions,
     );
-    super(model, MORE_FEATURES_SCREEN_FEATURES, options);
+    super(
+      model,
+      StringManager.getInstance().getMoreFeaturesA11yStrings().screenSummary,
+      MORE_FEATURES_SCREEN_FEATURES,
+      options,
+    );
   }
 }

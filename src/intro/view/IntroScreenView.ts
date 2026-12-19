@@ -9,6 +9,7 @@ import {
   type RampScreenViewFeatures,
   type RampScreenViewOptions,
 } from "../../common/view/RampScreenView.js";
+import { StringManager } from "../../i18n/StringManager.js";
 import type { IntroModel } from "../model/IntroModel.js";
 
 const INTRO_FEATURES = combineOptions<RampScreenViewFeatures>({
@@ -33,6 +34,6 @@ export type IntroScreenViewOptions = RampScreenViewOptions;
 export class IntroScreenView extends RampScreenView {
   public constructor(model: IntroModel, providedOptions?: IntroScreenViewOptions) {
     const options = optionize<IntroScreenViewOptions, EmptySelfOptions, RampScreenViewOptions>()({}, providedOptions);
-    super(model, INTRO_FEATURES, options);
+    super(model, StringManager.getInstance().getIntroA11yStrings().screenSummary, INTRO_FEATURES, options);
   }
 }
