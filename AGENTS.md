@@ -57,7 +57,8 @@ each locale JSON, nested per screen (`a11y.intro`, `a11y.moreFeatures`, shared `
 
 ## Compliance carve-outs
 
-None. This sim follows the template, the compliance audit and the skill probes without approved deviations.
+- `physics-check`: runs the 10 scenarios (26 checks) in `scripts/physics-check.ts` against `RampPhysicsEngine` under Node.
+- `verify`: runs check, lint, `physics-check` and the build in one command.
 
 ## Design decisions
 
