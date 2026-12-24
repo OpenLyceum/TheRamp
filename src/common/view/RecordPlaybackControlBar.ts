@@ -1,14 +1,14 @@
 /**
  * RecordPlaybackControlBar.ts
  *
- * Record / playback / rewind controls for the More Features screen.
+ * Record / playback / rewind controls for the More Features screen, in two rows so that they fit
+ * between the time graphs and the control panel.
  */
 import { DerivedProperty, EnumerationProperty } from "scenerystack/axon";
-import { HBox } from "scenerystack/scenery";
+import { HBox, VBox } from "scenerystack/scenery";
 import { EraserButton, RestartButton, TimeControlNode, TimeSpeed } from "scenerystack/scenery-phet";
 import { Tandem } from "scenerystack/tandem";
 import { StringManager } from "../../i18n/StringManager.js";
-import { MAX_RECORDING_TIME } from "../model/RampPhysicsConstants.js";
 import type { TimeSeriesModel } from "../model/TimeSeriesModel.js";
 import { PlaybackButton } from "./PlaybackButton.js";
 import { RecordButton } from "./RecordButton.js";
@@ -25,13 +25,21 @@ function valueToSpeed(value: number): TimeSpeed {
   return value <= 0.75 ? TimeSpeed.SLOW : TimeSpeed.NORMAL;
 }
 
-export class RecordPlaybackControlBar extends HBox {
+export class RecordPlaybackControlBar extends VBox {
   public constructor(timeSeriesModel: TimeSeriesModel, requestClear: () => void) {
     const timeControls = StringManager.getInstance().getTimeControlStrings();
 
-    const recordEnabledProperty = new DerivedProperty(
-      [timeSeriesModel.recordTimeProperty],
-      (recordTime) => recordTime < MAX_RECORDING_TIME,
+    // Play resumes whichever mode is active, so it is unavailable once that mode has reached its end.
+    const playPauseEnabledProperty = new DerivedProperty(
+      [
+        timeSeriesModel.isPlayingProperty,
+        timeSeriesModel.modeProperty,
+        timeSeriesModel.canRecordProperty,
+        timeSeriesModel.playbackTimeProperty,
+        timeSeriesModel.recordTimeProperty,
+      ],
+      (isPlaying, mode, canRecord, playbackTime, recordTime) =>
+        isPlaying || (mode === "record" ? canRecord : playbackTime < recordTime),
     );
 
     const playbackEnabledProperty = new DerivedProperty(
@@ -49,7 +57,7 @@ export class RecordPlaybackControlBar extends HBox {
       listener: () => {
         timeSeriesModel.record();
       },
-      enabledProperty: recordEnabledProperty,
+      enabledProperty: timeSeriesModel.canRecordProperty,
       accessibleName: timeControls.recordStringProperty,
     });
 
@@ -77,7 +85,7 @@ export class RecordPlaybackControlBar extends HBox {
       playPauseStepButtonOptions: {
         includeStepForwardButton: false,
         playPauseStepXSpacing: TRANSPORT_SPACING,
-        playPauseButtonOptions: { radius: TRANSPORT_BUTTON_RADIUS },
+        playPauseButtonOptions: { radius: TRANSPORT_BUTTON_RADIUS, enabledProperty: playPauseEnabledProperty },
       },
       tandem: Tandem.OPT_OUT,
     });
@@ -91,21 +99,21 @@ export class RecordPlaybackControlBar extends HBox {
       accessibleName: timeControls.rewindStringProperty,
     });
 
-    const transport = new HBox({
-      spacing: TRANSPORT_SPACING,
-      align: "center",
-      children: [rewindButton, timeControlNode],
-    });
-
     const eraserButton = new EraserButton({
       listener: requestClear,
       accessibleName: timeControls.clearStringProperty,
     });
 
-    super({
-      spacing: 8,
+    const recordingRow = new HBox({
+      spacing: TRANSPORT_SPACING,
       align: "center",
-      children: [recordButton, playbackButton, transport, eraserButton],
+      children: [recordButton, playbackButton, rewindButton, eraserButton],
+    });
+
+    super({
+      spacing: TRANSPORT_SPACING,
+      align: "center",
+      children: [recordingRow, timeControlNode],
       isDisposable: false,
     });
   }

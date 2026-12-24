@@ -55,10 +55,6 @@ export class ObjectSelectionPanel extends VBox {
       { spacing: 4, accessibleName: controls.chooseObjectStringProperty },
     );
 
-    model.selectedObjectProperty.lazyLink(() => {
-      model.timeSeriesModel.ensureRecordMode();
-    });
-
     super({
       spacing: 6,
       align: "left",

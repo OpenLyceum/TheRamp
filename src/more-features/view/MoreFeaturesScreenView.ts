@@ -24,10 +24,11 @@ const MORE_FEATURES_SCREEN_FEATURES = combineOptions<RampScreenViewFeatures>({
   hasRecordPlaybackBar: true,
   energyBarsExpanded: true,
   workBarsExpanded: true,
-  energyPlotExpanded: true,
-  workPlotExpanded: true,
+  // Collapsed, so that the object and ramp start in view; one open graph also fits below the ground.
+  energyPlotExpanded: false,
+  workPlotExpanded: false,
   forcePlotExpanded: false,
-  plotViewWidth: 420,
+  plotViewWidth: 360,
 });
 
 export type MoreFeaturesScreenViewOptions = RampScreenViewOptions;

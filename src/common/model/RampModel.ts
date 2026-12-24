@@ -42,6 +42,7 @@ import {
   stepPhysics,
   withGlobalPosition,
 } from "./RampPhysicsEngine.js";
+import type { RampSnapshot } from "./RampSnapshot.js";
 import { type TimeSeriesClient, TimeSeriesModel } from "./TimeSeriesModel.js";
 import { VectorVisibilityModel } from "./VectorVisibilityModel.js";
 
@@ -175,8 +176,7 @@ export class RampModel implements TimeSeriesClient {
 
   public setupForcesOnly(): void {
     const s = setupForces(this.buildCurrentState());
-    this.isWritingState = true;
-    try {
+    this.writeWithoutListeners(() => {
       this.forces.set(s);
       this.accelerationProperty.value = s.acceleration;
       // Thermal energy and work accumulators are unchanged by a static force
@@ -184,12 +184,10 @@ export class RampModel implements TimeSeriesClient {
       this.energy.kineticEnergyProperty.value = getKineticEnergy(s);
       this.energy.potentialEnergyProperty.value = getPotentialEnergy(s);
       this.energy.totalEnergyProperty.value = getTotalEnergy(s);
-    } finally {
-      this.isWritingState = false;
-    }
+    });
   }
 
-  public getStateSnapshot(): RampPhysicsState {
+  public getStateSnapshot(): RampSnapshot {
     return {
       ...this.buildCurrentState(),
       acceleration: this.accelerationProperty.value,
@@ -199,13 +197,20 @@ export class RampModel implements TimeSeriesClient {
       wallParallel: this.forces.wallParallelProperty.value,
       netParallel: this.forces.netParallelProperty.value,
       normalPerpendicular: this.forces.normalPerpendicularProperty.value,
+      selectedObject: this.selectedObjectProperty.value,
+      frictionless: this.frictionlessProperty.value,
+      savedStaticFriction: this.savedStaticFriction,
+      savedKineticFriction: this.savedKineticFriction,
     };
   }
 
-  public setStateSnapshot(state: RampPhysicsState): void {
+  public setStateSnapshot(state: RampSnapshot): void {
     this.lastEndState = state;
-    this.isWritingState = true;
-    try {
+    this.writeWithoutListeners(() => {
+      this.selectedObjectProperty.value = state.selectedObject;
+      this.frictionlessProperty.value = state.frictionless;
+      this.savedStaticFriction = state.savedStaticFriction;
+      this.savedKineticFriction = state.savedKineticFriction;
       this.writeStateToProperties(state);
       this.rampAngleProperty.value = state.rampAngle;
       this.appliedForceProperty.value = state.appliedForce;
@@ -213,9 +218,7 @@ export class RampModel implements TimeSeriesClient {
       this.staticFrictionProperty.value = state.staticFriction;
       this.kineticFrictionProperty.value = state.kineticFriction;
       this.zeroPointYProperty.value = state.zeroPointY;
-    } finally {
-      this.isWritingState = false;
-    }
+    });
   }
 
   public clearHeat(): void {
@@ -224,24 +227,44 @@ export class RampModel implements TimeSeriesClient {
   }
 
   public reset(): void {
-    this.timeSeriesModel.reset();
-    this.rampAngleProperty.reset();
-    this.appliedForceProperty.reset();
-    this.selectedObjectProperty.reset();
-    this.massProperty.reset();
-    this.staticFrictionProperty.reset();
-    this.kineticFrictionProperty.reset();
-    this.frictionlessProperty.reset();
-    this.zeroPointYProperty.reset();
-    this.globalPositionProperty.reset();
-    this.soundEnabledProperty.reset();
-    this.savedStaticFriction = theRampQueryParameters.staticFriction;
-    this.savedKineticFriction = theRampQueryParameters.kineticFriction;
+    // Listeners stay quiet here: selecting an object would start a recording, and leaving
+    // Frictionless would write the saved coefficients over the ones just reset.
+    this.writeWithoutListeners(() => {
+      this.rampAngleProperty.reset();
+      this.appliedForceProperty.reset();
+      this.selectedObjectProperty.reset();
+      this.massProperty.reset();
+      this.staticFrictionProperty.reset();
+      this.kineticFrictionProperty.reset();
+      this.frictionlessProperty.reset();
+      this.zeroPointYProperty.reset();
+      this.globalPositionProperty.reset();
+      this.soundEnabledProperty.reset();
+      this.savedStaticFriction = theRampQueryParameters.staticFriction;
+      this.savedKineticFriction = theRampQueryParameters.kineticFriction;
+    });
     this.lastEndState = createInitialState();
     this.writeStateToProperties(this.lastEndState);
     this.vectorVisibility.reset();
     this.applyPreferences();
     this.setupForcesOnly();
+    this.timeSeriesModel.reset();
+  }
+
+  /** Changes the applied force by `delta` newtons, within the control range (keyboard push). */
+  public pushBy(delta: number): void {
+    this.appliedForceProperty.value = APPLIED_FORCE_RANGE.constrainValue(this.appliedForceProperty.value + delta);
+  }
+
+  /** Runs `write` with the input listeners silenced. Calls may nest. */
+  private writeWithoutListeners(write: () => void): void {
+    const wasWritingState = this.isWritingState;
+    this.isWritingState = true;
+    try {
+      write();
+    } finally {
+      this.isWritingState = wasWritingState;
+    }
   }
 
   private buildCurrentState(): RampPhysicsState {
@@ -260,8 +283,7 @@ export class RampModel implements TimeSeriesClient {
   }
 
   private writeStateToProperties(state: RampPhysicsState): void {
-    this.isWritingState = true;
-    try {
+    this.writeWithoutListeners(() => {
       this.surfaceProperty.value = state.surface;
       this.positionInSurfaceProperty.value = state.positionInSurface;
       this.velocityProperty.value = state.velocity;
@@ -269,9 +291,7 @@ export class RampModel implements TimeSeriesClient {
       this.globalPositionProperty.value = getGlobalPosition(state);
       this.forces.set(state);
       this.energy.setAll(state);
-    } finally {
-      this.isWritingState = false;
-    }
+    });
   }
 
   private setupInputListeners(): void {
@@ -303,18 +323,15 @@ export class RampModel implements TimeSeriesClient {
         return;
       }
       const placed = withGlobalPosition(this.buildCurrentState(), value);
-      this.isWritingState = true;
-      try {
+      this.writeWithoutListeners(() => {
         this.surfaceProperty.value = placed.surface;
         this.positionInSurfaceProperty.value = placed.positionInSurface;
-      } finally {
-        this.isWritingState = false;
-      }
+      });
       this.setupForcesOnly();
     });
   }
 
-  /** Object picker: propagate the selected object's mass and friction coefficients. */
+  /** Object picker: propagate the selected object's mass and friction coefficients, then set it in motion. */
   private setupObjectSelectionListener(): void {
     this.selectedObjectProperty.lazyLink((obj) => {
       if (this.isWritingState) {
@@ -329,6 +346,7 @@ export class RampModel implements TimeSeriesClient {
         this.staticFrictionProperty.value = obj.staticFriction;
         this.kineticFrictionProperty.value = obj.kineticFriction;
       }
+      this.timeSeriesModel.ensureRecordMode();
     });
   }
 

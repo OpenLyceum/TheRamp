@@ -91,7 +91,9 @@
   "messages": {
     "confirmClearGraphs": "¿Seguro que quieres borrar las gráficas?",
     "confirmClearTitle": "Confirmar borrado",
-    "overheated": "¡Sobrecalentado!"
+    "overheated": "¡Sobrecalentado!",
+    "recordingFullPattern": "Grabación llena ({{seconds}} s). Bórrala, o retrocede un cursor de tiempo, para que el objeto siga moviéndose.",
+    "clearRecording": "Borrar grabación"
   },
   "keyboardHelp": {
     "surfaceHeading": "Superficie de la rampa",
@@ -101,9 +103,9 @@
     "changeAngleSlowerDescription": "Mantén Mayús para inclinar la rampa en pasos más pequeños.",
     "objectHeading": "Objeto sobre la rampa",
     "pushObject": "Empujar el objeto",
-    "pushObjectDescription": "Mantén las flechas izquierda o derecha, o A o D, para empujar el objeto a lo largo de la superficie. Suelta la tecla para dejar de empujar.",
+    "pushObjectDescription": "Mantén las flechas izquierda o derecha, o A o D, para empujar el objeto a lo largo de la superficie. El empuje aumenta mientras mantienes la tecla. Suelta la tecla para dejar de empujar.",
     "pushObjectGently": "Empujar con menos fuerza",
-    "pushObjectGentlyDescription": "Mantén también Mayús para empujar el objeto con menos fuerza.",
+    "pushObjectGentlyDescription": "Mantén también Mayús para que el empuje aumente más despacio.",
     "freeBodyDiagramHeading": "Diagrama de cuerpo libre",
     "pushFromDiagram": "Aplicar fuerza desde el diagrama",
     "pushFromDiagramDescription": "Con el diagrama de cuerpo libre enfocado, mantén las flechas izquierda o derecha, o A o D, para empujar el objeto. Suelta la tecla para dejar de empujar.",
@@ -123,39 +125,61 @@
   "a11y": {
     "intro": {
       "screenSummary": {
-        "playArea": "El área de juego muestra un objeto apoyado sobre una rampa que se puede inclinar de plana a empinada. Flechas de fuerza, un diagrama de cuerpo libre y gráficas de energía y trabajo visualizan la física.",
-        "controlArea": "Los controles eligen el objeto y ajustan el ángulo de la rampa, la fuerza aplicada, la masa y la fricción. Puedes activar una rampa sin fricción y el sonido, reproducir, pausar, o grabar y reproducir el movimiento. Un botón Restablecer todo devuelve la simulación a su estado inicial.",
+        "playArea": "El área de juego muestra un objeto sobre suelo horizontal o sobre una rampa que se inclina de horizontal a vertical. Las flechas sobre el objeto muestran las fuerzas. Se pueden abrir o cerrar diagramas de barras de energía y trabajo, y gráficas temporales de energía, trabajo y fuerzas paralelas.",
+        "controlArea": "Los controles eligen el objeto y ajustan el ángulo de la rampa, la posición del objeto y la fuerza aplicada. Puedes quitar la fricción, activar o desactivar el sonido y enfriar la rampa. Los controles de tiempo inician, pausan o ralentizan el movimiento y borran las gráficas. Un botón Restablecer todo devuelve la simulación a su estado inicial.",
         "interactionHint": "Elige un objeto y ajusta el ángulo de la rampa y la fuerza aplicada, luego observa cómo se mueve el objeto."
       }
     },
     "moreFeatures": {
       "screenSummary": {
-        "playArea": "El área de juego muestra un objeto apoyado sobre una rampa que se puede inclinar de plana a empinada. Flechas de fuerza, un diagrama de cuerpo libre y gráficas de energía y trabajo visualizan la física.",
-        "controlArea": "Los controles eligen el objeto y ajustan el ángulo de la rampa, la fuerza aplicada, la masa y la fricción. Puedes activar una rampa sin fricción y el sonido, reproducir, pausar, o grabar y reproducir el movimiento. Un botón Restablecer todo devuelve la simulación a su estado inicial.",
-        "interactionHint": "Elige un objeto y ajusta el ángulo de la rampa y la fuerza aplicada, luego observa cómo se mueve el objeto."
+        "playArea": "El área de juego muestra un objeto sobre suelo horizontal o sobre una rampa que se inclina de horizontal a vertical. Las flechas sobre el objeto muestran las fuerzas, y un diagrama de cuerpo libre las muestra por separado. Se pueden abrir o cerrar diagramas de barras de energía y trabajo, y gráficas temporales de energía, trabajo y fuerzas paralelas.",
+        "controlArea": "Los controles eligen el objeto y ajustan el ángulo de la rampa, la posición del objeto, la fuerza aplicada, la fricción y la masa. Puedes quitar la fricción, elegir qué fuerzas y componentes mostrar, y mostrar una cinta métrica o una línea móvil de energía potencial cero. Los controles de tiempo graban, reproducen, ralentizan o borran hasta 30 segundos de movimiento. Un botón Restablecer todo devuelve la simulación a su estado inicial.",
+        "interactionHint": "Elige un objeto, graba su movimiento mientras lo empujas o cambias el ángulo de la rampa, y luego reproduce la grabación con las gráficas."
       }
     },
     "common": {
-      "currentDetails": "El {{object}} está sobre una rampa inclinada a {{angle}} grados. La fuerza aplicada es de {{force}} newtons y el objeto se mueve a {{speed}} metros por segundo.",
+      "currentDetails": {
+        "onRamp": "El objeto, {{object}}, está sobre la rampa, a {{distance}} metros de la base. La rampa está inclinada a {{angle}} grados.",
+        "onGround": "El objeto, {{object}}, está sobre suelo horizontal, a {{distance}} metros a la izquierda de la rampa. La rampa está inclinada a {{angle}} grados.",
+        "atRest": "Está en reposo.",
+        "movingUpRamp": "Sube por la rampa a {{speed}} metros por segundo.",
+        "movingDownRamp": "Baja por la rampa a {{speed}} metros por segundo.",
+        "movingRight": "Se mueve a la derecha, hacia la rampa, a {{speed}} metros por segundo.",
+        "movingLeft": "Se mueve a la izquierda, alejándose de la rampa, a {{speed}} metros por segundo.",
+        "forces": "Fuerzas a lo largo de la superficie, positivas hacia arriba de la rampa o hacia la derecha: aplicada {{applied}} newtons, gravedad {{gravity}}, fricción {{friction}}, pared {{wall}}, neta {{net}}.",
+        "energy": "La energía cinética es de {{kinetic}} julios, la potencial de {{potential}} y la térmica de {{thermal}}."
+      },
       "block": {
         "accessibleName": "Objeto sobre la rampa",
-        "accessibleHelpText": "Usa las teclas de flecha izquierda y derecha para empujar el objeto a lo largo de la rampa. Suelta la tecla para dejar de empujar."
+        "accessibleHelpText": "Mantén la tecla de flecha izquierda o derecha para empujar el objeto a lo largo de la superficie. El empuje aumenta mientras mantienes la tecla. Suelta la tecla para dejar de empujar."
       },
       "controls": {
-        "zoomIn": "Acercar",
-        "zoomOut": "Alejar",
-        "energyGraphInfo": "Leyenda del gráfico de energía",
+        "energyBarChart": "Diagrama de barras de energía",
+        "energyChartLegend": "Leyenda del diagrama de barras de energía",
+        "energyChartZoomIn": "Acercar el diagrama de energía",
+        "energyChartZoomOut": "Alejar el diagrama de energía",
+        "workBarChart": "Diagrama de barras de trabajo",
+        "workChartLegend": "Leyenda del diagrama de barras de trabajo",
+        "workChartZoomIn": "Acercar el diagrama de trabajo",
+        "workChartZoomOut": "Alejar el diagrama de trabajo",
+        "energyTimeGraph": "Gráfica temporal de energía",
+        "energyTimeCursor": "Cursor de tiempo de la gráfica de energía",
+        "workTimeGraph": "Gráfica temporal de trabajo",
+        "workTimeCursor": "Cursor de tiempo de la gráfica de trabajo",
+        "forceTimeGraph": "Gráfica temporal de fuerzas paralelas",
+        "forceTimeCursor": "Cursor de tiempo de la gráfica de fuerzas paralelas",
+        "timeCursorHelpPattern": "En {{time}} segundos. {{duration}} segundos grabados.",
         "clearThermal": "Borrar energía térmica",
         "rampSurface": "Superficie de la rampa — arrastra para cambiar el ángulo",
-        "freeBodyDiagram": "Diagrama de cuerpo libre — arrastra a la izquierda o la derecha para empujar el objeto",
-        "timeCursor": "Cursor de tiempo"
+        "freeBodyDiagram": "Diagrama de cuerpo libre — arrastra a la izquierda o la derecha para empujar el objeto"
       },
       "responses": {
         "objectSelectedPattern": "Objeto seleccionado: {{object}}, masa {{mass}} kilogramos.",
         "frictionlessOn": "Rampa sin fricción: fricción desactivada.",
         "frictionlessOff": "Fricción activada en la rampa.",
         "rampCooled": "Rampa enfriada; energía térmica borrada.",
-        "wallCollision": "El objeto chocó contra la pared."
+        "wallCollision": "El objeto chocó contra la pared.",
+        "timeCursorPattern": "{{time}} segundos"
       }
     }
   },

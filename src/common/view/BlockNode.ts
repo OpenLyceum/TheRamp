@@ -12,8 +12,9 @@ import { StringManager } from "../../i18n/StringManager.js";
 import {
   APPLIED_FORCE_PER_PIXEL,
   APPLIED_FORCE_RANGE,
-  FORCE_KEY_DRAG_DELTA_PX,
-  FORCE_KEY_SHIFT_DRAG_DELTA_PX,
+  KEY_PUSH_FORCE_STEP,
+  KEY_PUSH_INTERVAL_MS,
+  KEY_PUSH_SHIFT_FORCE_STEP,
 } from "../../TheRampConstants.js";
 import type { RampModel } from "../model/RampModel.js";
 import type { RampObjectDescription } from "../model/RampObjectDescription.js";
@@ -119,17 +120,17 @@ export class BlockNode extends Node {
         },
         keyboardDragListenerOptions: {
           keyboardDragDirection: "leftRight",
-          dragDelta: FORCE_KEY_DRAG_DELTA_PX,
-          shiftDragDelta: FORCE_KEY_SHIFT_DRAG_DELTA_PX,
+          // One "pixel" of this listener is one newton: the push builds up while the key is held.
+          dragDelta: KEY_PUSH_FORCE_STEP,
+          shiftDragDelta: KEY_PUSH_SHIFT_FORCE_STEP,
+          moveOnHoldDelay: KEY_PUSH_INTERVAL_MS,
+          moveOnHoldInterval: KEY_PUSH_INTERVAL_MS,
           start: () => {
+            model.appliedForceProperty.value = 0;
             model.timeSeriesModel.ensureRecordMode();
           },
           drag: (_event, listener) => {
-            model.appliedForceProperty.value = clamp(
-              listener.modelDelta.x * APPLIED_FORCE_PER_PIXEL,
-              APPLIED_FORCE_RANGE.min,
-              APPLIED_FORCE_RANGE.max,
-            );
+            model.pushBy(listener.modelDelta.x);
           },
           end: clearAppliedForce,
         },

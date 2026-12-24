@@ -8,9 +8,7 @@ import { HBox } from "scenerystack/scenery";
 import { EraserButton, TimeControlNode, TimeSpeed } from "scenerystack/scenery-phet";
 import { Tandem } from "scenerystack/tandem";
 import { StringManager } from "../../i18n/StringManager.js";
-import type { RampModel } from "../model/RampModel.js";
-import { MAX_RECORDING_TIME } from "../model/RampPhysicsConstants.js";
-import { showConfirmDialog } from "./ConfirmDialog.js";
+import type { TimeSeriesModel } from "../model/TimeSeriesModel.js";
 
 const SPEED_VALUE = new Map<TimeSpeed, number>([
   [TimeSpeed.SLOW, 0.5],
@@ -22,14 +20,12 @@ function valueToSpeed(value: number): TimeSpeed {
 }
 
 export class GoPauseClearPanel extends HBox {
-  public constructor(model: RampModel) {
+  public constructor(timeSeriesModel: TimeSeriesModel, requestClear: () => void) {
     const timeControls = StringManager.getInstance().getTimeControlStrings();
-    const messages = StringManager.getInstance().getMessageStrings();
-    const timeSeriesModel = model.timeSeriesModel;
 
     const playPauseEnabledProperty = new DerivedProperty(
-      [timeSeriesModel.isPlayingProperty, timeSeriesModel.recordTimeProperty],
-      (isPlaying, recordTime) => isPlaying || recordTime < MAX_RECORDING_TIME,
+      [timeSeriesModel.isPlayingProperty, timeSeriesModel.canRecordProperty],
+      (isPlaying, canRecord) => isPlaying || canRecord,
     );
 
     timeSeriesModel.isPlayingProperty.lazyLink((isPlaying, wasPlaying) => {
@@ -62,14 +58,7 @@ export class GoPauseClearPanel extends HBox {
 
     const eraserButton = new EraserButton({
       accessibleName: timeControls.clearStringProperty,
-      listener: () => {
-        showConfirmDialog(
-          messages.confirmClearTitleStringProperty,
-          messages.confirmClearGraphsStringProperty,
-          timeControls.clearStringProperty,
-          () => timeSeriesModel.clear(),
-        );
-      },
+      listener: requestClear,
     });
 
     super({

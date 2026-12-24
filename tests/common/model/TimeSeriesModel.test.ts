@@ -1,13 +1,21 @@
 import { assert, disableAssert, enableAssert } from "scenerystack/assert";
 import { describe, expect, it } from "vitest";
 import { RampModel } from "../../../src/common/model/RampModel.js";
+import { RAMP_OBJECTS } from "../../../src/common/model/RampObjectDescription.js";
 import { MAX_RECORDING_TIME } from "../../../src/common/model/RampPhysicsConstants.js";
 import { createInitialState } from "../../../src/common/model/RampPhysicsEngine.js";
+import type { RampSnapshot } from "../../../src/common/model/RampSnapshot.js";
 import { TimeSeriesModel } from "../../../src/common/model/TimeSeriesModel.js";
 import { TheRampPreferencesModel } from "../../../src/preferences/TheRampPreferencesModel.js";
 
 function createRecording() {
-  let state = createInitialState();
+  let state: RampSnapshot = {
+    ...createInitialState(),
+    selectedObject: RAMP_OBJECTS[0]!,
+    frictionless: false,
+    savedStaticFriction: 0.3,
+    savedKineticFriction: 0.3,
+  };
   const series = new TimeSeriesModel({
     advancePhysics: (dt) => {
       state = { ...state, positionInSurface: state.positionInSurface + dt };
@@ -52,6 +60,33 @@ describe("TimeSeriesModel", () => {
     series.step(0.1);
     expect(series.recordTimeProperty.value).toBe(MAX_RECORDING_TIME);
     expect(series.isPlayingProperty.value).toBe(false);
+  });
+
+  it("applies the speed setting to recording as well as playback", () => {
+    const { series, getState } = createRecording();
+    const start = getState().positionInSurface;
+    series.playbackSpeedProperty.value = 0.5;
+    series.record();
+    for (let i = 0; i < 20; i++) {
+      series.step(0.1);
+    }
+    expect(series.recordTimeProperty.value).toBeCloseTo(1, 9);
+    expect(getState().positionInSurface - start).toBeCloseTo(1, 9);
+    series.rewind();
+    series.playback();
+    for (let i = 0; i < 10; i++) {
+      series.step(0.1);
+    }
+    expect(series.playbackTimeProperty.value).toBeCloseTo(0.5, 9);
+  });
+
+  it("ignores the time cursor while nothing is recorded", () => {
+    const { series } = createRecording();
+    series.setPlaybackTime(1);
+    expect(series.modeProperty.value).toBe("record");
+    series.isPlayingProperty.value = true;
+    series.step(0.1);
+    expect(series.recordTimeProperty.value).toBeCloseTo(0.1, 9);
   });
 });
 

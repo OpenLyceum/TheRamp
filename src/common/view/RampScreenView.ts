@@ -31,6 +31,7 @@ import { RampControlPanel } from "./RampControlPanel.js";
 import { RampPlotsNode } from "./RampPlotsNode.js";
 import { RampSceneNode } from "./RampSceneNode.js";
 import { RampScreenSummaryContent, type RampScreenSummaryStrings } from "./RampScreenSummaryContent.js";
+import { RecordingFullNode } from "./RecordingFullNode.js";
 import { RecordPlaybackControlBar } from "./RecordPlaybackControlBar.js";
 import { ZeroPointPeLineNode } from "./ZeroPointPeLineNode.js";
 
@@ -109,7 +110,6 @@ export class RampScreenView extends ScreenView {
       this.workBarsExpandedProperty,
       playCoolSound,
     );
-    this.energyWorkBarChartsNode.right = this.layoutBounds.maxX - SCREEN_VIEW_MARGIN - 240;
     this.energyWorkBarChartsNode.top = SCREEN_VIEW_MARGIN;
     this.addChild(this.energyWorkBarChartsNode);
 
@@ -132,28 +132,29 @@ export class RampScreenView extends ScreenView {
     // Tracked for pdomOrder (keyboard/reading traversal). Null on screens that
     // use the GoPauseClearPanel instead.
     let recordPlaybackControlBar: RecordPlaybackControlBar | null = null;
-    this.plotsNode.bottom = this.layoutBounds.maxY - SCREEN_VIEW_MARGIN;
+    // Opening a graph adds height upward, away from the bottom edge.
+    this.plotsNode.boundsProperty.link(() => {
+      this.plotsNode.bottom = this.layoutBounds.maxY - SCREEN_VIEW_MARGIN;
+    });
+    const requestClear = (): void => {
+      showConfirmDialog(
+        messages.confirmClearTitleStringProperty,
+        messages.confirmClearGraphsStringProperty,
+        StringManager.getInstance().getTimeControlStrings().clearStringProperty,
+        () => model.timeSeriesModel.clear(),
+      );
+    };
+    this.addChild(this.plotsNode);
     if (hasRecordPlaybackBar) {
       this.goPauseClearPanel = null;
-      recordPlaybackControlBar = new RecordPlaybackControlBar(model.timeSeriesModel, () => {
-        showConfirmDialog(
-          messages.confirmClearTitleStringProperty,
-          messages.confirmClearGraphsStringProperty,
-          StringManager.getInstance().getTimeControlStrings().clearStringProperty,
-          () => model.timeSeriesModel.clear(),
-        );
-      });
-      recordPlaybackControlBar.centerX = this.layoutBounds.centerX;
-      recordPlaybackControlBar.bottom = this.layoutBounds.maxY - SCREEN_VIEW_MARGIN;
-      this.addChild(this.plotsNode);
+      recordPlaybackControlBar = new RecordPlaybackControlBar(model.timeSeriesModel, requestClear);
       this.addChild(recordPlaybackControlBar);
     } else {
-      this.goPauseClearPanel = new GoPauseClearPanel(model);
-      this.goPauseClearPanel.left = this.plotsNode.right + 10;
-      this.goPauseClearPanel.bottom = this.plotsNode.bottom;
-      this.addChild(this.plotsNode);
+      this.goPauseClearPanel = new GoPauseClearPanel(model.timeSeriesModel, requestClear);
       this.addChild(this.goPauseClearPanel);
     }
+    const recordingFullNode = new RecordingFullNode(model.timeSeriesModel, requestClear);
+    this.addChild(recordingFullNode);
 
     if (features.hasMeasuringTape) {
       const measuringTapeUnitsProperty = new DerivedProperty(
@@ -185,6 +186,18 @@ export class RampScreenView extends ScreenView {
 
     this.energyWorkBarChartsNode.right = this.controlPanel.left - 10;
 
+    // Time controls sit to the right of the graphs, with the recording-full message directly above
+    // them. On More Features the control panel reaches down beside them; on Introduction it does not.
+    const timeControls = recordPlaybackControlBar ?? this.goPauseClearPanel;
+    if (timeControls) {
+      timeControls.right = hasRecordPlaybackBar ? this.controlPanel.left - 10 : this.controlPanel.right - 62;
+      timeControls.bottom = this.layoutBounds.maxY - SCREEN_VIEW_MARGIN;
+      recordingFullNode.boundsProperty.link(() => {
+        recordingFullNode.centerX = timeControls.centerX;
+        recordingFullNode.bottom = timeControls.top - 10;
+      });
+    }
+
     new CollisionSoundPlayer(model.collisionEmitter, model.soundEnabledProperty);
 
     const resetAllButton = new ResetAllButton({
@@ -200,9 +213,9 @@ export class RampScreenView extends ScreenView {
 
     // ── Accessibility: keyboard / reading traversal order ───────────────────────
     // Make Tab order and screen-reader reading order deterministic and
-    // independent of child z-order: the draggable object first, then the
-    // controls, then play/record controls, the measuring tape, and Reset All
-    // last. ScreenView throws if you set pdomOrder on itself, so use a wrapper
+    // independent of child z-order: the ramp and object first, then the
+    // diagram, the controls, the play/record controls, the charts and graphs,
+    // the measuring tape, and Reset All last. ScreenView throws if you set pdomOrder on itself, so use a wrapper
     // Node. Conditionally-absent nodes are filtered out.
     this.addChild(
       new Node({
@@ -210,9 +223,13 @@ export class RampScreenView extends ScreenView {
           this.sceneNode,
           zeroPointPeLineNode,
           freeBodyDiagramNode,
+          overheatNode,
           this.controlPanel,
           this.goPauseClearPanel,
           recordPlaybackControlBar,
+          recordingFullNode,
+          this.energyWorkBarChartsNode,
+          this.plotsNode,
           this.measuringTape ?? null,
           resetAllButton,
         ].filter((node) => node !== null),
@@ -265,6 +282,7 @@ export class RampScreenView extends ScreenView {
     this.zeroPointVisibleProperty.reset();
     this.measuringTape?.reset();
     this.energyWorkBarChartsNode.resetZoom();
+    this.controlPanel.reset();
   }
 
   /**

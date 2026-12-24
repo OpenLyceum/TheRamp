@@ -24,6 +24,7 @@ export class EnergyWorkBarChartsNode extends HBox {
   ) {
     const energyStrings = StringManager.getInstance().getEnergyStrings();
     const workStrings = StringManager.getInstance().getWorkStrings();
+    const a11yControls = StringManager.getInstance().getCommonA11yStrings().controls;
 
     const clearThermalButton = new MoveToTrashLegendButton({
       arrowColor: TheRampColors.thermalEnergyColorProperty,
@@ -32,7 +33,7 @@ export class EnergyWorkBarChartsNode extends HBox {
         playCoolSound();
       },
       scale: 0.7,
-      accessibleName: StringManager.getInstance().getCommonA11yStrings().controls.clearThermalStringProperty,
+      accessibleName: a11yControls.clearThermalStringProperty,
       tandem: Tandem.OPT_OUT,
     });
     model.energy.thermalEnergyProperty.link((value) => {
@@ -70,6 +71,12 @@ export class EnergyWorkBarChartsNode extends HBox {
       titleStringProperty: energyStrings.titleStringProperty,
       legendTitleStringProperty: energyStrings.legendStringProperty,
       expandedProperty: energyBarsExpandedProperty,
+      accessibleNames: {
+        chart: a11yControls.energyBarChartStringProperty,
+        legend: a11yControls.energyChartLegendStringProperty,
+        zoomIn: a11yControls.energyChartZoomInStringProperty,
+        zoomOut: a11yControls.energyChartZoomOutStringProperty,
+      },
       legendItems: [
         {
           abbreviationStringProperty: energyStrings.kineticStringProperty,
@@ -117,6 +124,12 @@ export class EnergyWorkBarChartsNode extends HBox {
       titleStringProperty: workStrings.titleStringProperty,
       legendTitleStringProperty: workStrings.legendStringProperty,
       expandedProperty: workBarsExpandedProperty,
+      accessibleNames: {
+        chart: a11yControls.workBarChartStringProperty,
+        legend: a11yControls.workChartLegendStringProperty,
+        zoomIn: a11yControls.workChartZoomInStringProperty,
+        zoomOut: a11yControls.workChartZoomOutStringProperty,
+      },
       legendItems: [
         {
           abbreviationStringProperty: workStrings.appliedStringProperty,

@@ -226,8 +226,9 @@ export function clearHeat(state: RampPhysicsState): RampPhysicsState {
  *
  * @param current - last step's end state with this frame's inputs already written
  *   (appliedForce, rampAngle, mass, frictions, zeroPointY, position if user-set)
- * @param previousEnd - last step's end state UNALTERED (needed for the "ramp lift"
- *   term: raising the ramp under a resting block does work on it)
+ * @param previousEnd - last step's end state UNALTERED (needed for the "user edit"
+ *   term: raising the ramp under a resting block does work on it, and changing the
+ *   mass of a moving block changes its kinetic energy)
  * @param dt - seconds (caller clamps to MAX_DT)
  */
 export function stepPhysics(current: RampPhysicsState, previousEnd: RampPhysicsState, dt: number): StepResult {
@@ -272,8 +273,13 @@ export function stepPhysics(current: RampPhysicsState, previousEnd: RampPhysicsS
     };
   } else {
     const blockDX = getGlobalPosition(s) - getGlobalPosition(current);
-    const rampLift = getPotentialEnergy(current) - getPotentialEnergy(previousEnd);
-    const appliedWork = current.appliedWork + s.appliedParallel * blockDX + rampLift;
+    // Mechanical energy the user's edits (angle, position, mass, PE reference) added between
+    // steps. Counting it as applied work keeps it out of the thermal-energy remainder.
+    const editWork =
+      getPotentialEnergy(current) -
+      getPotentialEnergy(previousEnd) +
+      (getKineticEnergy(current) - getKineticEnergy(previousEnd));
+    const appliedWork = current.appliedWork + s.appliedParallel * blockDX + editWork;
     const thermalEnergy = appliedWork - ke - pe;
     s = { ...s, appliedWork, gravityWork: -pe, frictiveWork: -thermalEnergy, thermalEnergy };
   }

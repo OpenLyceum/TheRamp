@@ -15,7 +15,6 @@ import TheRampColors from "../../TheRampColors.js";
 import {
   APPLIED_FORCE_RANGE,
   FBD_FORCE_PER_PIXEL,
-  FBD_FORCE_SCALE,
   FBD_SIZE,
   FORCE_KEY_DRAG_DELTA_PX,
   FORCE_KEY_SHIFT_DRAG_DELTA_PX,
@@ -23,15 +22,12 @@ import {
 import type { RampModel } from "../model/RampModel.js";
 import { ForceArrowNode } from "./ForceArrowNode.js";
 import { type ForceId, getForceVectors } from "./ForceVectorSetNode.js";
+import { toFreeBodyDiagramArrows } from "./freeBodyDiagramScaling.js";
 
 const FORCES: ForceId[] = ["applied", "gravity", "normal", "friction", "wall", "total"];
 
 /** Drag surface with a hover highlight, matching the other keyboard-draggable objects. */
 class DiagramBackground extends InteractiveHighlighting(Rectangle) {}
-
-function toFbdViewForce(modelForce: Vector2): Vector2 {
-  return new Vector2(modelForce.x * FBD_FORCE_SCALE, -modelForce.y * FBD_FORCE_SCALE);
-}
 
 export class FreeBodyDiagramNode extends AccordionBox {
   public constructor(model: RampModel) {
@@ -104,6 +100,9 @@ export class FreeBodyDiagramNode extends AccordionBox {
       arrows[force] = arrow;
     }
 
+    // The panel keeps its size whatever the arrows and labels do.
+    diagramNode.localBounds = background.bounds;
+
     let dragStartX = 0;
     const clearAppliedForce = (): void => {
       model.appliedForceProperty.value = 0;
@@ -167,9 +166,9 @@ export class FreeBodyDiagramNode extends AccordionBox {
         model.rampAngleProperty,
       ],
       () => {
-        const forces = getForceVectors(model);
+        const viewForces = toFreeBodyDiagramArrows(getForceVectors(model));
         for (const force of FORCES) {
-          arrows[force].update(tail, toFbdViewForce(forces[force]));
+          arrows[force].update(tail, viewForces[force]);
         }
       },
     );

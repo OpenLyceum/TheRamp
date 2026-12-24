@@ -14,7 +14,6 @@ import { InfoButton, PhetFont, ZoomButton } from "scenerystack/scenery-phet";
 import { Dialog } from "scenerystack/sim";
 import { AccordionBox } from "scenerystack/sun";
 import { Tandem } from "scenerystack/tandem";
-import { StringManager } from "../../i18n/StringManager.js";
 import TheRampColors from "../../TheRampColors.js";
 import { ENERGY_BAR_SCALE } from "../../TheRampConstants.js";
 import { type BarChartGroup, BarChartNode } from "./BarChartNode.js";
@@ -31,6 +30,13 @@ export interface BarChartAccordionBoxOptions {
   readonly legendItems: readonly LegendItem[];
   readonly groups: readonly BarChartGroup[];
   readonly expandedProperty: BooleanProperty;
+  /** Screen-reader names; they name the chart, since two of these boxes are on screen at once. */
+  readonly accessibleNames: {
+    readonly chart: ReadOnlyProperty<string>;
+    readonly legend: ReadOnlyProperty<string>;
+    readonly zoomIn: ReadOnlyProperty<string>;
+    readonly zoomOut: ReadOnlyProperty<string>;
+  };
 }
 
 const LEGEND_ABBREVIATION_MAX_WIDTH = 100;
@@ -84,15 +90,14 @@ export class BarChartAccordionBox extends AccordionBox {
       children: [background, barChartNode],
     });
 
-    const a11yControls = StringManager.getInstance().getCommonA11yStrings().controls;
     const zoomInButton = new ZoomButton({
       in: true,
-      accessibleName: a11yControls.zoomInStringProperty,
+      accessibleName: options.accessibleNames.zoomIn,
       ...zoomButtonOptions,
     });
     const zoomOutButton = new ZoomButton({
       in: false,
-      accessibleName: a11yControls.zoomOutStringProperty,
+      accessibleName: options.accessibleNames.zoomOut,
       ...zoomButtonOptions,
     });
 
@@ -171,7 +176,7 @@ export class BarChartAccordionBox extends AccordionBox {
     const infoButton = new InfoButton({
       maxHeight: 1.1 * zoomInButton.height,
       centerY: zoomOutButton.centerY,
-      accessibleName: a11yControls.energyGraphInfoStringProperty,
+      accessibleName: options.accessibleNames.legend,
       tandem: Tandem.OPT_OUT,
       listener: () => {
         if (!legendDialog) {
@@ -214,6 +219,7 @@ export class BarChartAccordionBox extends AccordionBox {
         maxWidth: LEGEND_ABBREVIATION_MAX_WIDTH + 40,
       }),
       expandedProperty: options.expandedProperty,
+      accessibleName: options.accessibleNames.chart,
     });
 
     this.zoomLevelProperty = zoomLevelProperty;

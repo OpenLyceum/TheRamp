@@ -91,7 +91,9 @@
   "messages": {
     "confirmClearGraphs": "Are you sure you'd like to clear the graphs?",
     "confirmClearTitle": "Confirm Clear",
-    "overheated": "Overheated."
+    "overheated": "Overheated.",
+    "recordingFullPattern": "Recording full ({{seconds}} s). Clear it, or move a time cursor back, to keep the object moving.",
+    "clearRecording": "Clear recording"
   },
   "keyboardHelp": {
     "surfaceHeading": "Ramp surface",
@@ -101,9 +103,9 @@
     "changeAngleSlowerDescription": "Hold Shift to tilt the ramp in smaller steps.",
     "objectHeading": "Object on the ramp",
     "pushObject": "Push the object",
-    "pushObjectDescription": "Hold Left or Right arrow keys, or A or D, to push the object along the surface. Release the key to stop pushing.",
+    "pushObjectDescription": "Hold Left or Right arrow keys, or A or D, to push the object along the surface. The push grows while you hold the key. Release the key to stop pushing.",
     "pushObjectGently": "Push with less force",
-    "pushObjectGentlyDescription": "Hold Shift as well to push the object with less force.",
+    "pushObjectGentlyDescription": "Hold Shift as well to make the push grow more slowly.",
     "freeBodyDiagramHeading": "Free-body diagram",
     "pushFromDiagram": "Apply force from the diagram",
     "pushFromDiagramDescription": "With the free-body diagram focused, hold Left or Right arrow keys, or A or D, to push the object. Release the key to stop pushing.",
@@ -123,39 +125,61 @@
   "a11y": {
     "intro": {
       "screenSummary": {
-        "playArea": "The play area shows an object resting on a ramp that can be tilted from flat to steep. Force arrows, a free-body diagram, and energy and work charts visualize the physics.",
-        "controlArea": "The controls choose the object and set the ramp angle, applied force, mass, and friction. You can toggle a frictionless ramp and sound, play, pause, or record and replay the motion. A Reset All button returns the simulation to its starting state.",
+        "playArea": "The play area shows an object on level ground or on a ramp that tilts from flat to vertical. Arrows on the object show the forces. Bar charts of energy and work, and time graphs of energy, work and parallel forces, can be opened or closed.",
+        "controlArea": "The controls choose the object and set the ramp angle, object position and applied force. You can switch off friction, turn sound on or off, and cool the ramp. Time controls play, pause or slow the motion and clear the graphs. A Reset All button returns the simulation to its starting state.",
         "interactionHint": "Choose an object and adjust the ramp angle and applied force, then observe how the object moves."
       }
     },
     "moreFeatures": {
       "screenSummary": {
-        "playArea": "The play area shows an object resting on a ramp that can be tilted from flat to steep. Force arrows, a free-body diagram, and energy and work charts visualize the physics.",
-        "controlArea": "The controls choose the object and set the ramp angle, applied force, mass, and friction. You can toggle a frictionless ramp and sound, play, pause, or record and replay the motion. A Reset All button returns the simulation to its starting state.",
-        "interactionHint": "Choose an object and adjust the ramp angle and applied force, then observe how the object moves."
+        "playArea": "The play area shows an object on level ground or on a ramp that tilts from flat to vertical. Arrows on the object show the forces, and a free-body diagram shows them on their own. Bar charts of energy and work, and time graphs of energy, work and parallel forces, can be opened or closed.",
+        "controlArea": "The controls choose the object and set the ramp angle, object position, applied force, friction and mass. You can switch off friction, choose which forces and components to show, and show a measuring tape or a movable zero line for potential energy. Time controls record, replay, slow or clear up to 30 seconds of motion. A Reset All button returns the simulation to its starting state.",
+        "interactionHint": "Choose an object, record its motion as you push it or change the ramp angle, then replay the recording with the graphs."
       }
     },
     "common": {
-      "currentDetails": "The {{object}} is on a ramp tilted at {{angle}} degrees. Applied force is {{force}} newtons and the object is moving at {{speed}} meters per second.",
+      "currentDetails": {
+        "onRamp": "The object, {{object}}, is on the ramp, {{distance}} meters up from the bottom. The ramp is tilted at {{angle}} degrees.",
+        "onGround": "The object, {{object}}, is on level ground, {{distance}} meters left of the ramp. The ramp is tilted at {{angle}} degrees.",
+        "atRest": "It is at rest.",
+        "movingUpRamp": "It is moving up the ramp at {{speed}} meters per second.",
+        "movingDownRamp": "It is moving down the ramp at {{speed}} meters per second.",
+        "movingRight": "It is moving right, toward the ramp, at {{speed}} meters per second.",
+        "movingLeft": "It is moving left, away from the ramp, at {{speed}} meters per second.",
+        "forces": "Forces along the surface, positive up the ramp or to the right: applied {{applied}} newtons, gravity {{gravity}}, friction {{friction}}, wall {{wall}}, net {{net}}.",
+        "energy": "Kinetic energy is {{kinetic}} joules, potential energy {{potential}} and thermal energy {{thermal}}."
+      },
       "block": {
         "accessibleName": "Object on the ramp",
-        "accessibleHelpText": "Use the left and right arrow keys to push the object along the ramp. Release the key to stop pushing."
+        "accessibleHelpText": "Hold the left or right arrow key to push the object along the surface. The push grows while you hold the key. Release the key to stop pushing."
       },
       "controls": {
-        "zoomIn": "Zoom in",
-        "zoomOut": "Zoom out",
-        "energyGraphInfo": "Energy graph legend",
+        "energyBarChart": "Energy bar chart",
+        "energyChartLegend": "Energy bar chart legend",
+        "energyChartZoomIn": "Zoom in on energy bar chart",
+        "energyChartZoomOut": "Zoom out of energy bar chart",
+        "workBarChart": "Work bar chart",
+        "workChartLegend": "Work bar chart legend",
+        "workChartZoomIn": "Zoom in on work bar chart",
+        "workChartZoomOut": "Zoom out of work bar chart",
+        "energyTimeGraph": "Energy time graph",
+        "energyTimeCursor": "Energy graph time cursor",
+        "workTimeGraph": "Work time graph",
+        "workTimeCursor": "Work graph time cursor",
+        "forceTimeGraph": "Parallel forces time graph",
+        "forceTimeCursor": "Parallel forces graph time cursor",
+        "timeCursorHelpPattern": "At {{time}} seconds. {{duration}} seconds recorded.",
         "clearThermal": "Clear thermal energy",
         "rampSurface": "Ramp surface — drag to change the ramp angle",
-        "freeBodyDiagram": "Free-body diagram — drag left or right to push the object",
-        "timeCursor": "Time cursor"
+        "freeBodyDiagram": "Free-body diagram — drag left or right to push the object"
       },
       "responses": {
         "objectSelectedPattern": "Selected {{object}}, mass {{mass}} kilograms.",
         "frictionlessOn": "Frictionless ramp: friction turned off.",
         "frictionlessOff": "Friction enabled on the ramp.",
         "rampCooled": "Ramp cooled; thermal energy cleared.",
-        "wallCollision": "Object hit the wall."
+        "wallCollision": "Object hit the wall.",
+        "timeCursorPattern": "{{time}} seconds"
       }
     }
   },

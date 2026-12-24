@@ -5,15 +5,16 @@
  */
 
 import type { BooleanProperty, ReadOnlyProperty } from "scenerystack/axon";
-import { DerivedProperty } from "scenerystack/axon";
+import { DerivedProperty, PatternStringProperty } from "scenerystack/axon";
 import { ChartRectangle, ChartTransform, GridLineSet, LinePlot, TickLabelSet, TickMarkSet } from "scenerystack/bamboo";
 import { clamp, Range, toFixed, Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { Orientation } from "scenerystack/phet-core";
-import { HBox, Line, Node, RichDragListener, Text, VBox } from "scenerystack/scenery";
+import { HBox, HStrut, Line, Node, RichDragListener, Text, VBox } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
 import type { AccordionBoxOptions } from "scenerystack/sun";
 import { AccordionBox } from "scenerystack/sun";
+import { Utterance } from "scenerystack/utterance-queue";
 import { StringManager } from "../../i18n/StringManager.js";
 import TheRampColors from "../../TheRampColors.js";
 import { MAX_RECORDING_TIME } from "../model/RampPhysicsConstants.js";
@@ -21,13 +22,19 @@ import type { TimeSeriesModel } from "../model/TimeSeriesModel.js";
 import type { SeriesDescriptor } from "./SeriesDescriptor.js";
 
 const DEFAULT_CHART_VIEW_WIDTH = 480;
-const CHART_VIEW_HEIGHT = 110;
-const READOUT_COLUMN_WIDTH = 110;
+const CHART_VIEW_HEIGHT = 86;
+const READOUT_COLUMN_WIDTH = 100;
 const READOUT_FONT = new PhetFont(11);
 const TITLE_FONT = new PhetFont(14);
+/** Seconds between vertical grid lines */
+const TIME_GRID_SPACING = 5;
 
 export interface TimePlotNodeOptions {
   accordionOptions: Pick<AccordionBoxOptions, "fill" | "stroke">;
+  /** Screen-reader name of the graph, distinct from the bar chart with the same title. */
+  accessibleName: ReadOnlyProperty<string>;
+  /** Screen-reader name of this graph's time cursor. */
+  cursorAccessibleName: ReadOnlyProperty<string>;
   plotViewWidth?: number;
 }
 
@@ -53,16 +60,24 @@ export class TimePlotNode extends AccordionBox {
       stroke: TheRampColors.panelBorderColorProperty,
     });
 
-    const chartNode = new Node({
+    // GridLineSet takes the axis along which successive lines progress. Only the grid and the data
+    // are clipped: the tick labels sit outside the chart rectangle.
+    const clippedNode = new Node({
       clipArea: chartRectangle.getShape(),
       children: [
+        new GridLineSet(chartTransform, Orientation.HORIZONTAL, TIME_GRID_SPACING, {
+          stroke: TheRampColors.chartGridColorProperty,
+        }),
+        new GridLineSet(chartTransform, Orientation.VERTICAL, yRange.max / 2, {
+          stroke: TheRampColors.chartGridColorProperty,
+        }),
+      ],
+    });
+
+    const chartNode = new Node({
+      children: [
         chartRectangle,
-        new GridLineSet(chartTransform, Orientation.HORIZONTAL, yRange.max / 2, {
-          stroke: TheRampColors.chartGridColorProperty,
-        }),
-        new GridLineSet(chartTransform, Orientation.VERTICAL, 5, {
-          stroke: TheRampColors.chartGridColorProperty,
-        }),
+        clippedNode,
         new TickMarkSet(chartTransform, Orientation.HORIZONTAL, 10, {
           edge: "min",
           stroke: TheRampColors.textColorProperty,
@@ -104,7 +119,7 @@ export class TimePlotNode extends AccordionBox {
         stroke: descriptor.colorProperty,
         lineWidth: 1.5,
       });
-      chartNode.addChild(plot);
+      clippedNode.addChild(plot);
       linePlots.push(plot);
     }
 
@@ -141,10 +156,17 @@ export class TimePlotNode extends AccordionBox {
       }
     });
 
-    const cursorTimeProperty = new DerivedProperty(
-      [timeSeriesModel.modeProperty, timeSeriesModel.recordTimeProperty, timeSeriesModel.playbackTimeProperty],
-      (mode, recordTime, playbackTime) => (mode === "record" ? recordTime : playbackTime),
+    const a11y = StringManager.getInstance().getCommonA11yStrings();
+    const cursorTimeStringProperty = new DerivedProperty([timeSeriesModel.currentTimeProperty], (time) =>
+      toFixed(time, 1),
     );
+    const cursorHelpStringProperty = new PatternStringProperty(a11y.controls.timeCursorHelpPatternStringProperty, {
+      time: cursorTimeStringProperty,
+      duration: new DerivedProperty([timeSeriesModel.recordTimeProperty], (time) => toFixed(time, 1)),
+    });
+    const cursorResponseStringProperty = new PatternStringProperty(a11y.responses.timeCursorPatternStringProperty, {
+      time: cursorTimeStringProperty,
+    });
 
     const cursorLine = new Line(0, 0, 0, CHART_VIEW_HEIGHT, {
       stroke: TheRampColors.accentColorProperty,
@@ -152,7 +174,8 @@ export class TimePlotNode extends AccordionBox {
       cursor: "ew-resize",
       tagName: "div",
       focusable: true,
-      accessibleName: StringManager.getInstance().getCommonA11yStrings().controls.timeCursorStringProperty,
+      accessibleName: options.cursorAccessibleName,
+      accessibleHelpText: cursorHelpStringProperty,
     });
     cursorLine.focusHighlight = Shape.bounds(cursorLine.localBounds.dilated(5));
 
@@ -160,7 +183,9 @@ export class TimePlotNode extends AccordionBox {
       const x = chartTransform.modelToViewX(time);
       cursorLine.x = x;
     };
-    cursorTimeProperty.link(updateCursorPosition);
+    timeSeriesModel.currentTimeProperty.link(updateCursorPosition);
+
+    const cursorUtterance = new Utterance({ alert: cursorResponseStringProperty });
 
     const scrubToViewX = (x: number): void => {
       timeSeriesModel.setPlaybackTime(chartTransform.viewToModelX(clamp(x, 0, chartViewWidth)));
@@ -178,6 +203,7 @@ export class TimePlotNode extends AccordionBox {
           shiftDragDelta: 2,
           drag: (_event, listener) => {
             scrubToViewX(cursorLine.x + listener.modelDelta.x);
+            cursorLine.addAccessibleContextResponse(cursorUtterance);
           },
         },
       }),
@@ -208,8 +234,8 @@ export class TimePlotNode extends AccordionBox {
     const readoutColumn = new VBox({
       spacing: 2,
       align: "left",
-      preferredWidth: READOUT_COLUMN_WIDTH,
-      children: readoutRows,
+      // The strut keeps the chart in place as the readouts gain and lose digits.
+      children: [...readoutRows, new HStrut(READOUT_COLUMN_WIDTH)],
     });
 
     const contentNode = new HBox({
@@ -220,6 +246,7 @@ export class TimePlotNode extends AccordionBox {
 
     super(contentNode, {
       ...options.accordionOptions,
+      accessibleName: options.accessibleName,
       titleNode: new Text(titleStringProperty, {
         font: TITLE_FONT,
         fill: TheRampColors.textColorProperty,

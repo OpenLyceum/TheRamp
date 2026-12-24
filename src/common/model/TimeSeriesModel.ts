@@ -3,17 +3,24 @@
  *
  * Record/playback buffer for simulation state snapshots.
  */
-import { BooleanProperty, Emitter, NumberProperty, StringUnionProperty } from "scenerystack/axon";
+import {
+  BooleanProperty,
+  DerivedProperty,
+  Emitter,
+  NumberProperty,
+  StringUnionProperty,
+  type TReadOnlyProperty,
+} from "scenerystack/axon";
 import { MAX_RECORDING_TIME } from "./RampPhysicsConstants.js";
-import type { RampPhysicsState } from "./RampPhysicsEngine.js";
+import type { RampSnapshot } from "./RampSnapshot.js";
 
 export type TimeSeriesMode = "record" | "playback";
 
 /** What TimeSeriesModel needs from the physics owner (implemented by RampModel). */
 export interface TimeSeriesClient {
   advancePhysics(dt: number): void;
-  getStateSnapshot(): RampPhysicsState;
-  setStateSnapshot(state: RampPhysicsState): void;
+  getStateSnapshot(): RampSnapshot;
+  setStateSnapshot(state: RampSnapshot): void;
   setupForcesOnly(): void;
 }
 
@@ -24,13 +31,26 @@ export class TimeSeriesModel {
 
   public readonly isPlayingProperty = new BooleanProperty(false);
 
+  /** Simulation seconds per real second, while recording as well as during playback. */
   public readonly playbackSpeedProperty = new NumberProperty(1);
 
   public readonly recordTimeProperty = new NumberProperty(0);
 
   public readonly playbackTimeProperty = new NumberProperty(0);
 
-  public readonly dataPointAddedEmitter = new Emitter<[number, RampPhysicsState]>({
+  /** The time being shown: the end of the recording, or the playback cursor. */
+  public readonly currentTimeProperty: TReadOnlyProperty<number> = new DerivedProperty(
+    [this.modeProperty, this.recordTimeProperty, this.playbackTimeProperty],
+    (mode, recordTime, playbackTime) => (mode === "record" ? recordTime : playbackTime),
+  );
+
+  /** False when recording from the current time has no room left (the user must clear or move back). */
+  public readonly canRecordProperty: TReadOnlyProperty<boolean> = new DerivedProperty(
+    [this.currentTimeProperty],
+    (currentTime) => currentTime < MAX_RECORDING_TIME,
+  );
+
+  public readonly dataPointAddedEmitter = new Emitter<[number, RampSnapshot]>({
     parameters: [{ valueType: "number" }, { valueType: Object }],
   });
 
@@ -41,7 +61,7 @@ export class TimeSeriesModel {
     parameters: [{ valueType: "number" }],
   });
 
-  private readonly states: Array<{ time: number; state: RampPhysicsState }> = [];
+  private readonly states: Array<{ time: number; state: RampSnapshot }> = [];
 
   private readonly client: TimeSeriesClient;
 
@@ -51,7 +71,10 @@ export class TimeSeriesModel {
 
   public step(dt: number): void {
     if (!this.isPlayingProperty.value) {
-      this.client.setupForcesOnly();
+      // A paused recording shows the recorded forces, such as the one-step wall impact.
+      if (this.modeProperty.value === "record") {
+        this.client.setupForcesOnly();
+      }
       return;
     }
 
@@ -63,7 +86,10 @@ export class TimeSeriesModel {
       if (this.states.length === 0) {
         this.states.push({ time: this.recordTimeProperty.value, state: this.client.getStateSnapshot() });
       }
-      const recordDt = Math.min(dt, MAX_RECORDING_TIME - this.recordTimeProperty.value);
+      const recordDt = Math.min(
+        dt * this.playbackSpeedProperty.value,
+        MAX_RECORDING_TIME - this.recordTimeProperty.value,
+      );
       this.client.advancePhysics(recordDt);
       this.recordTimeProperty.value = Math.min(this.recordTimeProperty.value + recordDt, MAX_RECORDING_TIME);
       const recordTime = this.recordTimeProperty.value;
@@ -114,6 +140,9 @@ export class TimeSeriesModel {
   }
 
   public setPlaybackTime(t: number): void {
+    if (this.states.length === 0) {
+      return; // nothing recorded, so there is no time to move to
+    }
     const clamped = Math.max(0, Math.min(t, this.recordTimeProperty.value));
     this.modeProperty.value = "playback";
     this.isPlayingProperty.value = false;
@@ -121,7 +150,11 @@ export class TimeSeriesModel {
     this.applyPlaybackState();
   }
 
+  /** Records from the current time, discarding anything later. Does nothing when there is no room left. */
   public record(): void {
+    if (!this.canRecordProperty.value) {
+      return;
+    }
     if (this.modeProperty.value === "playback") {
       const playbackTime = this.playbackTimeProperty.value;
       while (this.states.length > 0) {
@@ -140,6 +173,9 @@ export class TimeSeriesModel {
   }
 
   public playback(): void {
+    if (this.states.length === 0) {
+      return;
+    }
     if (this.playbackTimeProperty.value >= this.recordTimeProperty.value) {
       this.playbackTimeProperty.value = 0;
     }
@@ -155,11 +191,9 @@ export class TimeSeriesModel {
     this.applyPlaybackState();
   }
 
+  /** Called when the user acts on the object: motion resumes, unless the recording is full. */
   public ensureRecordMode(): void {
-    if (this.modeProperty.value === "playback") {
-      this.record();
-    }
-    this.isPlayingProperty.value = true;
+    this.record();
   }
 
   public clear(): void {

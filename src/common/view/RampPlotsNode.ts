@@ -118,6 +118,7 @@ export class RampPlotsNode extends VBox {
     const energyStrings = StringManager.getInstance().getEnergyStrings();
     const workStrings = StringManager.getInstance().getWorkStrings();
     const forceStrings = StringManager.getInstance().getForceStrings();
+    const a11yControls = StringManager.getInstance().getCommonA11yStrings().controls;
     const timeSeriesModel = model.timeSeriesModel;
 
     const accordionOptions = {
@@ -136,7 +137,11 @@ export class RampPlotsNode extends VBox {
       PLOT_ENERGY_RANGE,
       timeSeriesModel,
       energyPlotExpandedProperty,
-      plotOptions,
+      {
+        ...plotOptions,
+        accessibleName: a11yControls.energyTimeGraphStringProperty,
+        cursorAccessibleName: a11yControls.energyTimeCursorStringProperty,
+      },
     );
 
     const workPlot = new TimePlotNode(
@@ -145,7 +150,11 @@ export class RampPlotsNode extends VBox {
       PLOT_ENERGY_RANGE,
       timeSeriesModel,
       workPlotExpandedProperty,
-      plotOptions,
+      {
+        ...plotOptions,
+        accessibleName: a11yControls.workTimeGraphStringProperty,
+        cursorAccessibleName: a11yControls.workTimeCursorStringProperty,
+      },
     );
 
     const forcePlot = new TimePlotNode(
@@ -154,7 +163,11 @@ export class RampPlotsNode extends VBox {
       PLOT_FORCE_RANGE,
       timeSeriesModel,
       forcePlotExpandedProperty,
-      plotOptions,
+      {
+        ...plotOptions,
+        accessibleName: a11yControls.forceTimeGraphStringProperty,
+        cursorAccessibleName: a11yControls.forceTimeCursorStringProperty,
+      },
     );
 
     super({

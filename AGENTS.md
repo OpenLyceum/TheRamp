@@ -78,7 +78,8 @@ Deliberate departures from fleet conventions, kept here to explain them. No Bato
 
 Actual specs:
 
-- `tests/common/model/RampPhysicsEngine.test.ts`
+- `tests/common/model/RampPhysicsEngine.test.ts`, `RampModel.test.ts`, `TimeSeriesModel.test.ts`
+- `tests/common/view/TimePlotNode.test.ts`, `freeBodyDiagramScaling.test.ts`
 - `tests/memory-leak.test.ts`
 
 Run `npm test`. CI runs the suite when a `test` script is present.

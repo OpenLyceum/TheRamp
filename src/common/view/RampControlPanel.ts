@@ -5,7 +5,7 @@
  */
 import { BooleanProperty, DerivedProperty, NumberProperty, type ReadOnlyProperty } from "scenerystack/axon";
 import { clamp, Range } from "scenerystack/dot";
-import { type Node, Text, VBox } from "scenerystack/scenery";
+import { HBox, type Node, Text, VBox } from "scenerystack/scenery";
 import { NumberControl, PhetFont } from "scenerystack/scenery-phet";
 import type { VerticalCheckboxGroupItem } from "scenerystack/sun";
 import { AccordionBox, Checkbox, Panel, VerticalCheckboxGroup } from "scenerystack/sun";
@@ -58,6 +58,15 @@ function createAdaptedNumberProperty(
 const TITLE_FONT = new PhetFont({ size: 14, weight: "bold" });
 const SECTION_TITLE_FONT = new PhetFont({ size: 12, weight: "bold" });
 
+const CHECKBOX_GROUP_OPTIONS = {
+  spacing: 2,
+  tandem: Tandem.OPT_OUT,
+  checkboxOptions: {
+    checkboxColor: TheRampColors.textColorProperty,
+    checkboxColorBackground: TheRampColors.panelBackgroundColorProperty,
+  },
+};
+
 const numberControlTitleOptions = {
   font: LABEL_FONT,
   fill: TheRampColors.textColorProperty,
@@ -78,9 +87,11 @@ function createNumberControl(
       decimalPlaces: number;
       textOptions: { font: PhetFont; fill: typeof TheRampColors.readoutTextColorProperty };
     };
+    layoutFunction: ReturnType<typeof NumberControl.createLayoutFunction1>;
     sliderOptions?: { startDrag?: () => void };
   } = {
     accessibleName: titleProperty,
+    layoutFunction: NumberControl.createLayoutFunction1({ ySpacing: 2 }),
     titleNodeOptions: numberControlTitleOptions,
     numberDisplayOptions: {
       decimalPlaces,
@@ -127,19 +138,11 @@ function createFrictionControl(model: RampModel): NumberControl {
     }
   });
 
-  // Sync slider back from model — needed so Reset All and object changes keep the slider honest.
+  // Sync slider back from model — needed so Reset All, object changes and Frictionless (0) keep the slider honest.
   model.kineticFrictionProperty.lazyLink((coeff) => {
     if (!syncing) {
       syncing = true;
       coefficientProperty.value = clamp(coeff, FRICTION_RANGE.min, FRICTION_RANGE.max);
-      syncing = false;
-    }
-  });
-
-  model.selectedObjectProperty.lazyLink((obj) => {
-    if (!syncing) {
-      syncing = true;
-      coefficientProperty.value = clamp(obj.kineticFriction, FRICTION_RANGE.min, FRICTION_RANGE.max);
       syncing = false;
     }
   });
@@ -154,7 +157,7 @@ function createFrictionControl(model: RampModel): NumberControl {
   return control;
 }
 
-function createForceVisibilitySection(model: RampModel): AccordionBox {
+function createForceVisibilitySection(model: RampModel, expandedProperty: BooleanProperty): AccordionBox {
   const controls = StringManager.getInstance().getControlStrings();
   const forces = StringManager.getInstance().getForceStrings();
   const visibility = model.vectorVisibility;
@@ -202,33 +205,35 @@ function createForceVisibilitySection(model: RampModel): AccordionBox {
       new Text(item.label, {
         font: LABEL_FONT,
         fill: item.color,
-        maxWidth: 140,
+        maxWidth: 80,
       }),
   }));
 
-  const checkboxGroup = new VerticalCheckboxGroup(items, {
-    spacing: 4,
-    tandem: Tandem.OPT_OUT,
-    checkboxOptions: {
-      checkboxColor: TheRampColors.textColorProperty,
-      checkboxColorBackground: TheRampColors.panelBackgroundColorProperty,
-    },
+  // Two columns keep the open section short enough for the panel to fit on screen.
+  const half = Math.ceil(items.length / 2);
+  const checkboxColumns = new HBox({
+    spacing: 12,
+    align: "top",
+    children: [items.slice(0, half), items.slice(half)].map(
+      (column) => new VerticalCheckboxGroup(column, CHECKBOX_GROUP_OPTIONS),
+    ),
   });
 
-  return new AccordionBox(checkboxGroup, {
+  return new AccordionBox(checkboxColumns, {
     titleNode: new Text(controls.forcesToShowStringProperty, {
       font: SECTION_TITLE_FONT,
       fill: TheRampColors.textColorProperty,
       maxWidth: 200,
     }),
-    expandedProperty: new BooleanProperty(false),
+    expandedProperty,
+    useExpandedBoundsWhenCollapsed: false,
     fill: TheRampColors.panelBackgroundColorProperty,
     stroke: TheRampColors.panelBorderColorProperty,
     tandem: Tandem.OPT_OUT,
   });
 }
 
-function createCoordinateFramesSection(model: RampModel): AccordionBox {
+function createCoordinateFramesSection(model: RampModel, expandedProperty: BooleanProperty): AccordionBox {
   const controls = StringManager.getInstance().getControlStrings();
   const visibility = model.vectorVisibility;
 
@@ -250,14 +255,7 @@ function createCoordinateFramesSection(model: RampModel): AccordionBox {
       }),
   }));
 
-  const checkboxGroup = new VerticalCheckboxGroup(items, {
-    spacing: 4,
-    tandem: Tandem.OPT_OUT,
-    checkboxOptions: {
-      checkboxColor: TheRampColors.textColorProperty,
-      checkboxColorBackground: TheRampColors.panelBackgroundColorProperty,
-    },
-  });
+  const checkboxGroup = new VerticalCheckboxGroup(items, CHECKBOX_GROUP_OPTIONS);
 
   return new AccordionBox(checkboxGroup, {
     titleNode: new Text(controls.coordinateFramesStringProperty, {
@@ -265,7 +263,8 @@ function createCoordinateFramesSection(model: RampModel): AccordionBox {
       fill: TheRampColors.textColorProperty,
       maxWidth: 200,
     }),
-    expandedProperty: new BooleanProperty(false),
+    expandedProperty,
+    useExpandedBoundsWhenCollapsed: false,
     fill: TheRampColors.panelBackgroundColorProperty,
     stroke: TheRampColors.panelBorderColorProperty,
     tandem: Tandem.OPT_OUT,
@@ -273,6 +272,9 @@ function createCoordinateFramesSection(model: RampModel): AccordionBox {
 }
 
 export class RampControlPanel extends Panel {
+  private readonly forcesExpandedProperty: BooleanProperty;
+  private readonly framesExpandedProperty: BooleanProperty;
+
   public constructor(
     model: RampModel,
     listParent: Node,
@@ -284,6 +286,20 @@ export class RampControlPanel extends Panel {
     const controls = StringManager.getInstance().getControlStrings();
     const a11y = StringManager.getInstance().getCommonA11yStrings();
 
+    // The panel is only tall enough for one open section, so opening either closes the other.
+    const forcesExpandedProperty = new BooleanProperty(false);
+    const framesExpandedProperty = new BooleanProperty(false);
+    forcesExpandedProperty.lazyLink((expanded) => {
+      if (expanded) {
+        framesExpandedProperty.value = false;
+      }
+    });
+    framesExpandedProperty.lazyLink((expanded) => {
+      if (expanded) {
+        forcesExpandedProperty.value = false;
+      }
+    });
+
     const children: Node[] = [];
 
     if (features.hasObjectComboBox) {
@@ -291,12 +307,11 @@ export class RampControlPanel extends Panel {
       const chooseTitle = new Text(controls.chooseObjectStringProperty, {
         font: TITLE_FONT,
         fill: TheRampColors.textColorProperty,
-        maxWidth: 150,
+        maxWidth: 85,
       });
       children.push(
-        new VBox({
+        new HBox({
           spacing: 6,
-          align: "left",
           children: [chooseTitle, objectComboBox],
         }),
       );
@@ -308,21 +323,51 @@ export class RampControlPanel extends Panel {
       model.timeSeriesModel.ensureRecordMode();
     };
 
+    const coolRampButton = new CoolRampButton({
+      radius: 18,
+      accessibleName: controls.coolRampStringProperty,
+      listener: () => {
+        model.clearHeat();
+        playCoolSound();
+        coolRampButton.addAccessibleContextResponse(a11y.responses.rampCooledStringProperty);
+      },
+    });
+
+    const quickControls = new HBox({
+      spacing: 12,
+      children: [
+        new Checkbox(
+          model.frictionlessProperty,
+          new Text(controls.frictionlessStringProperty, {
+            font: LABEL_FONT,
+            fill: TheRampColors.textColorProperty,
+            maxWidth: 105,
+          }),
+          {
+            checkboxColor: TheRampColors.textColorProperty,
+            checkboxColorBackground: TheRampColors.panelBackgroundColorProperty,
+            accessibleContextResponseChecked: a11y.responses.frictionlessOnStringProperty,
+            accessibleContextResponseUnchecked: a11y.responses.frictionlessOffStringProperty,
+          },
+        ),
+        new Checkbox(
+          model.soundEnabledProperty,
+          new Text(controls.soundStringProperty, {
+            font: LABEL_FONT,
+            fill: TheRampColors.textColorProperty,
+            maxWidth: 45,
+          }),
+          {
+            checkboxColor: TheRampColors.textColorProperty,
+            checkboxColorBackground: TheRampColors.panelBackgroundColorProperty,
+          },
+        ),
+        coolRampButton,
+      ],
+    });
+
     children.push(
-      new Checkbox(
-        model.frictionlessProperty,
-        new Text(controls.frictionlessStringProperty, {
-          font: LABEL_FONT,
-          fill: TheRampColors.textColorProperty,
-          maxWidth: 150,
-        }),
-        {
-          checkboxColor: TheRampColors.textColorProperty,
-          checkboxColorBackground: TheRampColors.panelBackgroundColorProperty,
-          accessibleContextResponseChecked: a11y.responses.frictionlessOnStringProperty,
-          accessibleContextResponseUnchecked: a11y.responses.frictionlessOffStringProperty,
-        },
-      ),
+      quickControls,
       createAngleControl(model),
       createNumberControl(controls.positionStringProperty, model.globalPositionProperty, POSITION_RANGE, 1, {
         startDrag: ensureRecordOnDrag,
@@ -340,38 +385,12 @@ export class RampControlPanel extends Panel {
       children.push(createMassControl(model));
     }
 
-    const coolRampButton = new CoolRampButton({
-      radius: 18,
-      accessibleName: controls.coolRampStringProperty,
-      listener: () => {
-        model.clearHeat();
-        playCoolSound();
-        coolRampButton.addAccessibleContextResponse(a11y.responses.rampCooledStringProperty);
-      },
-    });
-
-    children.push(
-      new Checkbox(
-        model.soundEnabledProperty,
-        new Text(controls.soundStringProperty, {
-          font: LABEL_FONT,
-          fill: TheRampColors.textColorProperty,
-          maxWidth: 150,
-        }),
-        {
-          checkboxColor: TheRampColors.textColorProperty,
-          checkboxColorBackground: TheRampColors.panelBackgroundColorProperty,
-        },
-      ),
-      coolRampButton,
-    );
-
     if (features.hasForceVisibilityControls) {
-      children.push(createForceVisibilitySection(model));
+      children.push(createForceVisibilitySection(model, forcesExpandedProperty));
     }
 
     if (features.hasVectorFrameControls) {
-      children.push(createCoordinateFramesSection(model));
+      children.push(createCoordinateFramesSection(model, framesExpandedProperty));
     }
 
     if (features.hasMeasuringTape) {
@@ -409,7 +428,7 @@ export class RampControlPanel extends Panel {
     }
 
     const content = new VBox({
-      spacing: 8,
+      spacing: 6,
       align: "left",
       maxWidth: 230,
       children,
@@ -419,7 +438,16 @@ export class RampControlPanel extends Panel {
       fill: TheRampColors.panelBackgroundColorProperty,
       stroke: TheRampColors.panelBorderColorProperty,
       xMargin: 8,
-      yMargin: 8,
+      yMargin: 6,
     });
+
+    this.forcesExpandedProperty = forcesExpandedProperty;
+    this.framesExpandedProperty = framesExpandedProperty;
+  }
+
+  /** Closes both force sections (Reset All). */
+  public reset(): void {
+    this.forcesExpandedProperty.reset();
+    this.framesExpandedProperty.reset();
   }
 }

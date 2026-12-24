@@ -43,9 +43,5 @@ export class ObjectComboBox extends ComboBox<RampObjectDescription> {
       listStroke: TheRampColors.panelBorderColorProperty,
       highlightFill: TheRampColors.accentColorProperty,
     });
-
-    model.selectedObjectProperty.lazyLink(() => {
-      model.timeSeriesModel.ensureRecordMode();
-    });
   }
 }
